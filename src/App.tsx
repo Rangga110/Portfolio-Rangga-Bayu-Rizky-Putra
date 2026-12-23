@@ -4,6 +4,7 @@ import { ConstellationBackdrop } from './components/ConstellationBackdrop';
 import { CommandPalette } from './components/CommandPalette';
 import { ScrollChrome } from './components/ScrollChrome';
 import { TechMarquee } from './components/TechMarquee';
+import { TechFilterBar } from './components/TechFilterBar';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { AboutSection } from './components/AboutSection';
@@ -19,7 +20,9 @@ import {
 } from './components/Modals';
 import { ResumeModal } from './components/ResumeModal';
 import { LanguageProvider } from './i18n/LanguageContext';
+import { ThemeProvider } from './theme/ThemeContext';
 import { CredentialItem, ProjectItem } from './data/portfolio';
+import { normalizeTechLabel } from './utils/techFilter';
 
 export default function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
@@ -28,35 +31,64 @@ export default function App() {
   const [inboxOpen, setInboxOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
+  const [selectedTech, setSelectedTech] = useState<string | null>(null);
+
+  const handleSelectTech = (tech: string) => {
+    const normalized = normalizeTechLabel(tech);
+    setSelectedTech((prev) =>
+      prev && normalizeTechLabel(prev) === normalized ? null : normalized
+    );
+  };
 
   useEffect(() => {
+    const hasOverlayOpen =
+      Boolean(selectedProject) ||
+      Boolean(selectedCredential) ||
+      contactOpen ||
+      inboxOpen ||
+      searchOpen ||
+      resumeOpen;
+
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
+        return;
+      }
+      if (e.key === 'Escape' && !hasOverlayOpen && selectedTech) {
+        setSelectedTech(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [
+    contactOpen,
+    inboxOpen,
+    resumeOpen,
+    searchOpen,
+    selectedCredential,
+    selectedProject,
+    selectedTech,
+  ]);
 
   return (
-    <LanguageProvider>
-      <MotionConfig reducedMotion="user">
-        <div className="relative min-h-screen overflow-x-clip bg-[#050814] text-slate-100">
-          <ScrollChrome />
+    <ThemeProvider>
+      <LanguageProvider>
+        <MotionConfig reducedMotion="user">
+          <div className="relative min-h-screen overflow-x-clip bg-[#f6f8fc] text-slate-900 transition-colors duration-300 dark:bg-[#050814] dark:text-slate-100">
+            <ScrollChrome />
 
-          {/* Global fixed background: grid + ambient blue/violet glows + interactive constellation */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#050814]"
-          >
-            <div className="absolute inset-0 bg-editorial-grid opacity-85" />
-            <div className="absolute -left-24 top-12 h-[480px] w-[480px] rounded-full bg-blue-600/14 blur-[130px]" />
-            <div className="absolute right-[-60px] top-[18%] h-[520px] w-[520px] rounded-full bg-violet-600/14 blur-[140px]" />
-            <div className="absolute bottom-[-80px] left-[32%] h-[420px] w-[420px] rounded-full bg-indigo-600/10 blur-[140px]" />
-            <ConstellationBackdrop />
-          </div>
+            {/* Global fixed background: grid + ambient blue/violet glows + interactive constellation */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#f6f8fc] transition-colors duration-300 dark:bg-[#050814]"
+            >
+              <div className="absolute inset-0 bg-editorial-grid opacity-90 dark:opacity-85" />
+              <div className="absolute -left-24 top-12 h-[480px] w-[480px] rounded-full bg-blue-400/14 blur-[130px] dark:bg-blue-600/14" />
+              <div className="absolute right-[-60px] top-[18%] h-[520px] w-[520px] rounded-full bg-violet-400/12 blur-[140px] dark:bg-violet-600/14" />
+              <div className="absolute bottom-[-80px] left-[32%] h-[420px] w-[420px] rounded-full bg-indigo-400/12 blur-[140px] dark:bg-indigo-600/10" />
+              <ConstellationBackdrop />
+            </div>
 
           {/* Foreground content layered cleanly above global backdrop */}
           <div className="relative z-10">
@@ -70,12 +102,29 @@ export default function App() {
               <Hero
                 onOpenContact={() => setContactOpen(true)}
                 onOpenResume={() => setResumeOpen(true)}
+                selectedTech={selectedTech}
+                onSelectTech={handleSelectTech}
               />
-              <TechMarquee />
-              <AboutSection />
+              <TechMarquee
+                selectedTech={selectedTech}
+                onSelectTech={handleSelectTech}
+              />
+              <AboutSection
+                selectedTech={selectedTech}
+                onSelectTech={handleSelectTech}
+              />
               <EducationLeadership />
-              <ProjectsSection onSelectProject={setSelectedProject} />
-              <CredentialsSection onSelectCredential={setSelectedCredential} />
+              <ProjectsSection
+                onSelectProject={setSelectedProject}
+                selectedTech={selectedTech}
+                onSelectTech={handleSelectTech}
+                onClearTech={() => setSelectedTech(null)}
+              />
+              <CredentialsSection
+                onSelectCredential={setSelectedCredential}
+                selectedTech={selectedTech}
+                onClearTech={() => setSelectedTech(null)}
+              />
             </main>
 
             <Footer
@@ -83,6 +132,11 @@ export default function App() {
               onOpenResume={() => setResumeOpen(true)}
             />
           </div>
+
+          <TechFilterBar
+            selectedTech={selectedTech}
+            onClear={() => setSelectedTech(null)}
+          />
 
           <CommandPalette
             isOpen={searchOpen}
@@ -115,5 +169,6 @@ export default function App() {
         </div>
       </MotionConfig>
     </LanguageProvider>
+    </ThemeProvider>
   );
 }

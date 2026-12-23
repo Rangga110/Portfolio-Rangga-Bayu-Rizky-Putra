@@ -14,6 +14,7 @@ interface Translations {
     cv: string;
   };
   hero: {
+    eyebrowFirst: string;
     eyebrowMiddle: string;
     valueProp: string;
     viewProjects: string;
@@ -36,6 +37,12 @@ interface Translations {
     verifiedRecords: string;
     activeRoles: string;
     courseworkPrefix: string;
+    courseworkChips: {
+      cpm: string;
+      isAnalysis: string;
+      databases: string;
+      uiux: string;
+    };
   };
   about: {
     title: string;
@@ -108,6 +115,35 @@ interface Translations {
     followUpNote: string;
     sendAnother: string;
     emailDirectly: string;
+    errorSend: string;
+    errorUnreachable: string;
+  };
+  admin: {
+    title: string;
+    signOut: string;
+    checkingStatus: string;
+    setupTitle: string;
+    signInTitle: string;
+    setupDesc: string;
+    signInDesc: string;
+    passwordLabel: string;
+    setupPlaceholder: string;
+    signInPlaceholder: string;
+    saving: string;
+    signingIn: string;
+    saveAndOpen: string;
+    unlockInbox: string;
+    loadingMessages: string;
+    emptyTitle: string;
+    emptyDesc: string;
+    storedSingular: string;
+    storedPlural: string;
+    sessionExpired: string;
+    loadError: string;
+    unreachable: string;
+    authFailed: string;
+    networkError: string;
+    removeError: string;
   };
   resume: {
     buttonLabel: string;
@@ -141,6 +177,45 @@ interface Translations {
     selectHint: string;
     closeHint: string;
     itemsSuffix: string;
+    navAboutTitle: string;
+    navAboutSub: string;
+    navEducationTitle: string;
+    navEducationSub: string;
+    navLeadershipTitle: string;
+    navLeadershipSub: string;
+    navProjectsTitle: string;
+    navProjectsSubPrefix: string;
+    navCredentialsTitle: string;
+    navCredentialsSub: string;
+  };
+  theme: {
+    autoShort: string;
+    lightShort: string;
+    darkShort: string;
+    autoLabel: string;
+    autoDaySub: string;
+    autoNightSub: string;
+    lightLabel: string;
+    lightSub: string;
+    darkLabel: string;
+    darkSub: string;
+    toggleTitle: string;
+  };
+  techFilter: {
+    clickHint: string;
+    filteringBy: string;
+    matchedBadge: string;
+    relatedBadge: string;
+    projectsLabel: string;
+    credentialsLabel: string;
+    certsLabel: string;
+    awardsLabel: string;
+    matchWord: string;
+    clear: string;
+    noMatchesNote: string;
+    noCredMatchesNote: string;
+    jumpProjects: string;
+    jumpCredentials: string;
   };
 }
 
@@ -157,9 +232,10 @@ const TRANSLATIONS: Record<Language, Translations> = {
       cv: 'CV',
     },
     hero: {
+      eyebrowFirst: 'Information Systems',
       eyebrowMiddle: 'Data Analytics & BI',
       valueProp:
-        'S1 Sistem Informasi student at Universitas Merdeka Malang (NIM 24083000132, Class 5F, Management Information Systems track) building administrative web systems, data-backed workflows, and applied AI/Web3 concepts.',
+        'Bachelor of Science in Information Systems student at Universitas Merdeka Malang (Student ID 24083000132, Class 5F, Data Analysis track) building administrative web systems, data-backed workflows, and applied AI/Web3 concepts.',
       viewProjects: 'View Projects',
       downloadCv: 'Download CV',
       contactMe: 'Contact Me',
@@ -181,7 +257,7 @@ const TRANSLATIONS: Record<Language, Translations> = {
       ],
       educationLabel: 'Education',
       activeTrack: 'Active · Class 5F',
-      degreeLabel: 'B.Sc. in Information Systems (S1 Sistem Informasi)',
+      degreeLabel: 'Bachelor of Science in Information Systems (B.Sc.)',
       workingPrincipleLabel: 'Working Principle',
       workingPrincipleMotto: 'Clarity Before Execution',
       workingPrincipleDesc:
@@ -191,6 +267,12 @@ const TRANSLATIONS: Record<Language, Translations> = {
       verifiedRecords: 'Verified Records',
       activeRoles: 'Active Roles',
       courseworkPrefix: 'Coursework',
+      courseworkChips: {
+        cpm: 'CPM',
+        isAnalysis: 'IS Analysis',
+        databases: 'Databases',
+        uiux: 'UI/UX',
+      },
     },
     about: {
       title: 'Capabilities & Stack',
@@ -273,6 +355,36 @@ const TRANSLATIONS: Record<Language, Translations> = {
       followUpNote: ' You can also follow up directly via email if urgent.',
       sendAnother: 'Send Another Message',
       emailDirectly: 'Email Directly',
+      errorSend: 'Could not send your message. Please try again.',
+      errorUnreachable: 'Server is currently unreachable. You can send an email directly below.',
+    },
+    admin: {
+      title: 'Owner Inbox',
+      signOut: 'Sign Out',
+      checkingStatus: 'Checking server status...',
+      setupTitle: 'Set Owner Password',
+      signInTitle: 'Owner Sign In',
+      setupDesc:
+        'First-run setup: create a private password (at least 8 characters) to lock and access messages submitted via the portfolio Contact form. You can also configure ADMIN_PASSCODE in your server environment.',
+      signInDesc: 'Enter your owner password to view inquiries saved on the server.',
+      passwordLabel: 'Password',
+      setupPlaceholder: 'Choose at least 8 characters',
+      signInPlaceholder: 'Enter password',
+      saving: 'Saving...',
+      signingIn: 'Signing In...',
+      saveAndOpen: 'Save Password & Open Inbox',
+      unlockInbox: 'Unlock Inbox',
+      loadingMessages: 'Loading messages...',
+      emptyTitle: 'No inquiries yet',
+      emptyDesc: 'Messages submitted through the Contact drawer will appear here.',
+      storedSingular: 'message stored',
+      storedPlural: 'messages stored',
+      sessionExpired: 'Session expired. Please sign in again.',
+      loadError: 'Unable to load inbox messages.',
+      unreachable: 'Unable to reach server.',
+      authFailed: 'Authentication failed.',
+      networkError: 'Network error while contacting server.',
+      removeError: 'Could not remove message.',
     },
     resume: {
       buttonLabel: 'CV / Resume',
@@ -287,7 +399,7 @@ const TRANSLATIONS: Record<Language, Translations> = {
       sectionCredentials: 'Certifications & Training',
       sectionAwards: 'Awards & Committee Recognition',
       summaryText:
-        'Information Systems undergraduate at Universitas Merdeka Malang (Management Information Systems track, Class 5F) focused on Data Analytics, Business Intelligence, administrative digitization, and structured IT project execution. Experienced building PostgreSQL-backed web systems, mobile interfaces, and analytical project documentation.',
+        'Information Systems undergraduate at Universitas Merdeka Malang (Data Analysis track, Class 5F) focused on Data Analytics, Business Intelligence, administrative digitization, and structured IT project execution. Experienced building PostgreSQL-backed web systems, mobile interfaces, and analytical project documentation.',
       printHint: 'Choose "Save as PDF" in your browser print dialog for an ATS-friendly PDF.',
     },
     command: {
@@ -307,6 +419,45 @@ const TRANSLATIONS: Record<Language, Translations> = {
       selectHint: 'select',
       closeHint: 'close',
       itemsSuffix: 'items',
+      navAboutTitle: 'Capabilities & Stack',
+      navAboutSub: 'Jump to technical skills and tools',
+      navEducationTitle: 'Education & Overview',
+      navEducationSub: 'UNMER Malang · B.Sc. in Information Systems · Class 5F',
+      navLeadershipTitle: 'Leadership & Community',
+      navLeadershipSub: 'BEM FTI, PKKMB, PKM-PM, KKN 24',
+      navProjectsTitle: 'Selected Projects',
+      navProjectsSubPrefix: 'Explore all',
+      navCredentialsTitle: 'Credentials',
+      navCredentialsSub: 'Certificates, awards & committee records',
+    },
+    theme: {
+      autoShort: 'Auto',
+      lightShort: 'Light',
+      darkShort: 'Dark',
+      autoLabel: 'Theme: Auto (Local Time)',
+      autoDaySub: 'Currently Light · switches at 18:00',
+      autoNightSub: 'Currently Dark · switches at 06:00',
+      lightLabel: 'Theme: Light Mode',
+      lightSub: 'Keep crisp light appearance',
+      darkLabel: 'Theme: Dark Mode',
+      darkSub: 'Keep midnight dark appearance',
+      toggleTitle: 'Cycle theme (Auto / Light / Dark)',
+    },
+    techFilter: {
+      clickHint: 'Click any skill to highlight related work',
+      filteringBy: 'Highlighting',
+      matchedBadge: 'Matched',
+      relatedBadge: 'Related',
+      projectsLabel: 'Projects',
+      credentialsLabel: 'Credentials',
+      certsLabel: 'certifications',
+      awardsLabel: 'awards',
+      matchWord: 'match',
+      clear: 'Clear',
+      noMatchesNote: 'No tagged projects yet — core skill in active toolkit.',
+      noCredMatchesNote: 'No directly tagged credentials in this tab.',
+      jumpProjects: 'Projects',
+      jumpCredentials: 'Credentials',
     },
   },
   id: {
@@ -321,25 +472,26 @@ const TRANSLATIONS: Record<Language, Translations> = {
       cv: 'CV',
     },
     hero: {
-      eyebrowMiddle: 'Data Analytics & BI',
+      eyebrowFirst: 'Sistem Informasi',
+      eyebrowMiddle: 'Analisis Data & BI',
       valueProp:
-        'Mahasiswa S1 Sistem Informasi Universitas Merdeka Malang (NIM 24083000132, Kelas 5F, peminatan Sistem Informasi Manajemen) yang fokus membangun sistem web administratif, alur kerja berbasis data, serta konsep terapan AI/Web3.',
+        'Mahasiswa S1 Sistem Informasi Universitas Merdeka Malang (NIM 24083000132, Kelas 5F, peminatan Data Analysis) yang membangun sistem web administratif, alur kerja berbasis data, serta konsep terapan AI dan Web3.',
       viewProjects: 'Lihat Proyek',
       downloadCv: 'Unduh CV',
       contactMe: 'Hubungi Saya',
       copyEmail: 'Salin Email',
-      copied: 'Disalin',
+      copied: 'Tersalin',
       availabilityCaption: 'Terbuka untuk magang Data Analyst, BI & IT Ops',
       scrollCue: 'Gulir ke bawah',
       typedRoles: [
         'Mahasiswa S1 Sistem Informasi',
-        'Data Analytics & Business Intelligence',
-        'IT Project & Eksekusi Sistem',
-        'Full-Stack & Prototyping Produk',
+        'Analisis Data & Business Intelligence',
+        'Manajemen Proyek TI & Eksekusi Sistem',
+        'Pengembangan Web & Prototipe Produk',
       ],
       terminalStatuses: [
-        'rangga hadir',
-        'terbuka magang',
+        'rangga siap terhubung',
+        'terbuka untuk magang',
         'data & sistem',
         'kejelasan utama',
       ],
@@ -351,16 +503,22 @@ const TRANSLATIONS: Record<Language, Translations> = {
       workingPrincipleDesc:
         'Mengubah ketidakpastian menjadi keputusan terstruktur, menyelaraskan tim pada sistem yang andal, dan menuntaskan target secara tenang di bawah tenggat ketat.',
       selectedWorks: 'Proyek Terpilih',
-      liveDeployments: 'Aplikasi Live',
+      liveDeployments: 'Aplikasi Aktif',
       verifiedRecords: 'Dokumen Resmi',
       activeRoles: 'Peran Aktif',
       courseworkPrefix: 'Mata Kuliah',
+      courseworkChips: {
+        cpm: 'CPM',
+        isAnalysis: 'Analisis SI',
+        databases: 'Basis Data',
+        uiux: 'UI/UX',
+      },
     },
     about: {
       title: 'Keahlian & Teknologi',
       summary:
-        'Fokus pada eksekusi yang terstruktur mulai dari pemodelan data, pengembangan web full-stack, hingga perancangan produk. Berpengalaman menerjemahkan kebutuhan pemangku kepentingan dan kendala operasional menjadi antarmuka siap pakai dengan dokumentasi jelas.',
-      tag: 'Data · Rekayasa · Produk · Eksekusi',
+        'Berfokus pada eksekusi yang tenang dan terstruktur, mulai dari pemodelan data, pengembangan web full-stack, hingga perancangan produk. Berpengalaman menerjemahkan kebutuhan pemangku kepentingan dan kendala operasional menjadi antarmuka siap pakai dengan dokumentasi yang jelas.',
+      tag: 'Data · Rekayasa · Produk · Penerapan',
       itemsSuffix: 'item',
     },
     leadership: {
@@ -410,18 +568,18 @@ const TRANSLATIONS: Record<Language, Translations> = {
       closePreview: 'Tutup Pratinjau',
       executionImpact: 'Eksekusi & Dampak',
       stackMethods: 'Teknologi & Metode',
-      visitLive: 'Buka Aplikasi Live',
-      sourceCode: 'Lihat Kode',
+      visitLive: 'Buka Aplikasi Aktif',
+      sourceCode: 'Lihat Kode Sumber',
       viewGithub: 'Profil GitHub',
-      certRecord: 'Catatan Sertifikat & Pelatihan',
-      awardRecord: 'Catatan Penghargaan / Panitia',
+      certRecord: 'Arsip Sertifikat & Pelatihan',
+      awardRecord: 'Arsip Penghargaan & Kepanitiaan',
       holderPrefix: 'Pemilik',
       docNumber: 'Nomor Dokumen / Sertifikat',
       copyCode: 'Salin Nomor',
-      copied: 'Disalin',
+      copied: 'Tersalin',
       contactTitle: 'Hubungi Saya',
       contactIntro:
-        'Terbuka untuk kesempatan magang maupun posisi entry-level di bidang Data Analytics, Business Intelligence, dan IT Project / Operations.',
+        'Terbuka untuk kesempatan magang maupun posisi entry-level di bidang Analisis Data, Business Intelligence, serta Manajemen Proyek dan Operasional TI.',
       copy: 'Salin',
       nameLabel: 'Nama',
       namePlaceholder: 'Nama Anda atau instansi',
@@ -432,16 +590,46 @@ const TRANSLATIONS: Record<Language, Translations> = {
       sending: 'Mengirim...',
       sendMessage: 'Kirim Pesan',
       messageSent: 'Pesan Terkirim',
-      messageSavedNote: 'Pesan Anda telah tersimpan aman di kotak masuk portofolio.',
-      emailDispatchedNote: ' Notifikasi email juga sudah dikirimkan.',
-      followUpNote: ' Anda juga dapat menghubungi langsung lewat email jika mendesak.',
+      messageSavedNote: 'Pesan Anda telah tersimpan dengan aman di kotak masuk portofolio.',
+      emailDispatchedNote: ' Notifikasi email juga telah dikirimkan.',
+      followUpNote: ' Anda juga dapat menghubungi langsung melalui email apabila mendesak.',
       sendAnother: 'Kirim Pesan Lain',
       emailDirectly: 'Kirim Email Langsung',
+      errorSend: 'Pesan belum dapat dikirim. Silakan coba kembali.',
+      errorUnreachable: 'Server sedang tidak dapat dijangkau. Anda dapat mengirim email langsung di bawah ini.',
+    },
+    admin: {
+      title: 'Kotak Masuk Pemilik',
+      signOut: 'Keluar',
+      checkingStatus: 'Memeriksa status server...',
+      setupTitle: 'Buat Kata Sandi Pemilik',
+      signInTitle: 'Masuk Pemilik',
+      setupDesc:
+        'Pengaturan awal: buat kata sandi pribadi (minimal 8 karakter) untuk mengamankan dan membaca pesan dari formulir kontak portofolio. Anda juga dapat mengatur ADMIN_PASSCODE pada konfigurasi server.',
+      signInDesc: 'Masukkan kata sandi pemilik untuk melihat pesan yang tersimpan di server.',
+      passwordLabel: 'Kata Sandi',
+      setupPlaceholder: 'Minimal 8 karakter',
+      signInPlaceholder: 'Masukkan kata sandi',
+      saving: 'Menyimpan...',
+      signingIn: 'Memproses...',
+      saveAndOpen: 'Simpan & Buka Kotak Masuk',
+      unlockInbox: 'Buka Kotak Masuk',
+      loadingMessages: 'Memuat pesan...',
+      emptyTitle: 'Belum ada pesan masuk',
+      emptyDesc: 'Pesan yang dikirim melalui formulir kontak akan muncul di sini.',
+      storedSingular: 'pesan tersimpan',
+      storedPlural: 'pesan tersimpan',
+      sessionExpired: 'Sesi berakhir. Silakan masuk kembali.',
+      loadError: 'Tidak dapat memuat daftar pesan.',
+      unreachable: 'Tidak dapat menghubungi server.',
+      authFailed: 'Autentikasi gagal.',
+      networkError: 'Terjadi gangguan jaringan saat menghubungi server.',
+      removeError: 'Pesan belum dapat dihapus.',
     },
     resume: {
       buttonLabel: 'CV / Resume',
       title: 'Curriculum Vitae (Siap ATS)',
-      subtitle: 'Pratinjau dan simpan langsung sebagai file PDF yang rapi.',
+      subtitle: 'Pratinjau dan simpan langsung sebagai dokumen PDF yang rapi.',
       printPdf: 'Cetak / Simpan PDF',
       sectionSummary: 'Ringkasan Profil',
       sectionEducation: 'Pendidikan',
@@ -451,8 +639,8 @@ const TRANSLATIONS: Record<Language, Translations> = {
       sectionCredentials: 'Sertifikat & Pelatihan',
       sectionAwards: 'Penghargaan & Kepanitiaan',
       summaryText:
-        'Mahasiswa S1 Sistem Informasi Universitas Merdeka Malang (peminatan Sistem Informasi Manajemen, Kelas 5F) yang berfokus pada Data Analytics, Business Intelligence, digitalisasi administrasi, dan manajemen proyek TI. Berpengalaman membangun sistem web berbasis PostgreSQL, antarmuka mobile, dan dokumentasi analisis sistem.',
-      printHint: 'Pilih "Save as PDF" pada jendela cetak browser untuk menghasilkan file PDF siap kirim.',
+        'Mahasiswa S1 Sistem Informasi Universitas Merdeka Malang (peminatan Data Analysis, Kelas 5F) yang berfokus pada Analisis Data, Business Intelligence, digitalisasi administrasi, dan manajemen proyek TI. Berpengalaman membangun sistem web berbasis PostgreSQL, antarmuka mobile, serta dokumentasi analisis sistem.',
+      printHint: 'Pilih "Simpan sebagai PDF" pada jendela cetak browser untuk menghasilkan berkas PDF siap kirim.',
     },
     command: {
       placeholder: 'Cari proyek, keahlian, sertifikat, atau aksi cepat...',
@@ -466,11 +654,50 @@ const TRANSLATIONS: Record<Language, Translations> = {
       openCv: 'Unduh / Pratinjau CV (PDF)',
       openCvSub: 'Buka Curriculum Vitae siap ATS',
       copyEmail: 'Salin Alamat Email',
-      copiedEmail: 'Email Disalin!',
+      copiedEmail: 'Email Tersalin!',
       navHint: 'navigasi',
       selectHint: 'pilih',
       closeHint: 'tutup',
       itemsSuffix: 'item',
+      navAboutTitle: 'Keahlian & Teknologi',
+      navAboutSub: 'Menuju daftar keahlian teknis dan perangkat',
+      navEducationTitle: 'Pendidikan & Ringkasan',
+      navEducationSub: 'UNMER Malang · S1 Sistem Informasi · Kelas 5F',
+      navLeadershipTitle: 'Kepemimpinan & Komunitas',
+      navLeadershipSub: 'BEM FTI, PKKMB, PKM-PM, KKN 24',
+      navProjectsTitle: 'Proyek Terpilih',
+      navProjectsSubPrefix: 'Jelajahi seluruh',
+      navCredentialsTitle: 'Sertifikat & Penghargaan',
+      navCredentialsSub: 'Sertifikat, penghargaan, dan arsip panitia',
+    },
+    theme: {
+      autoShort: 'Auto',
+      lightShort: 'Terang',
+      darkShort: 'Gelap',
+      autoLabel: 'Tema: Otomatis (Waktu Lokal)',
+      autoDaySub: 'Sedang Terang · beralih pukul 18:00',
+      autoNightSub: 'Sedang Gelap · beralih pukul 06:00',
+      lightLabel: 'Tema: Mode Terang',
+      lightSub: 'Gunakan tampilan terang selalu',
+      darkLabel: 'Tema: Mode Gelap',
+      darkSub: 'Gunakan tampilan gelap selalu',
+      toggleTitle: 'Ganti tema (Auto / Terang / Gelap)',
+    },
+    techFilter: {
+      clickHint: 'Klik keahlian untuk menyorot proyek & sertifikat terkait',
+      filteringBy: 'Menyorot',
+      matchedBadge: 'Cocok',
+      relatedBadge: 'Terkait',
+      projectsLabel: 'Proyek',
+      credentialsLabel: 'Dokumen',
+      certsLabel: 'sertifikat',
+      awardsLabel: 'penghargaan',
+      matchWord: 'cocok',
+      clear: 'Hapus',
+      noMatchesNote: 'Belum ada proyek yang ditandai langsung — bagian dari kompetensi aktif.',
+      noCredMatchesNote: 'Tidak ada dokumen terkait langsung pada tab ini.',
+      jumpProjects: 'Proyek',
+      jumpCredentials: 'Dokumen',
     },
   },
 };

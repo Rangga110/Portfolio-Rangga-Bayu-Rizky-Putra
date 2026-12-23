@@ -43,7 +43,7 @@ export function ScrollChrome() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.9 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-5 right-4 z-30 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700/80 bg-[#0b1122]/85 text-slate-200 shadow-lg shadow-blue-950/30 backdrop-blur-md transition-colors hover:border-blue-400/60 hover:text-white cursor-pointer sm:bottom-7 sm:right-7 sm:h-11 sm:w-11"
+            className="fixed bottom-5 right-4 z-30 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300/90 bg-white/90 text-slate-700 shadow-lg shadow-slate-900/10 backdrop-blur-md transition-colors hover:border-blue-500/60 hover:text-slate-950 cursor-pointer dark:border-slate-700/80 dark:bg-[#0b1122]/85 dark:text-slate-200 dark:shadow-blue-950/30 dark:hover:border-blue-400/60 dark:hover:text-white sm:bottom-7 sm:right-7 sm:h-11 sm:w-11"
           >
             <ArrowUp className="h-4 w-4" aria-hidden="true" />
           </motion.button>

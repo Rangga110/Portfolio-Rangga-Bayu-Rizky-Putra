@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useTheme } from '../theme/ThemeContext';
 
 interface Particle {
   x: number;
@@ -10,7 +11,10 @@ interface Particle {
 }
 
 export function ConstellationBackdrop() {
+  const { resolvedTheme } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const themeRef = useRef(resolvedTheme);
+  themeRef.current = resolvedTheme;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -60,11 +64,17 @@ export function ConstellationBackdrop() {
     const drawFrame = (step: boolean) => {
       ctx.clearRect(0, 0, width, height);
 
+      const isDark = themeRef.current === 'dark';
       const maxDist = width < 640 ? 112 : 148;
       const colorForHue = (hue: Particle['hue'], alpha: number) => {
-        if (hue === 'blue') return `rgba(59, 130, 246, ${alpha})`;
-        if (hue === 'violet') return `rgba(139, 92, 246, ${alpha})`;
-        return `rgba(99, 102, 241, ${alpha})`;
+        if (isDark) {
+          if (hue === 'blue') return `rgba(59, 130, 246, ${alpha})`;
+          if (hue === 'violet') return `rgba(139, 92, 246, ${alpha})`;
+          return `rgba(99, 102, 241, ${alpha})`;
+        }
+        if (hue === 'blue') return `rgba(37, 99, 235, ${alpha})`;
+        if (hue === 'violet') return `rgba(124, 58, 237, ${alpha})`;
+        return `rgba(79, 70, 229, ${alpha})`;
       };
 
       for (let i = 0; i < particles.length; i += 1) {
@@ -81,11 +91,13 @@ export function ConstellationBackdrop() {
         const pdy = p.y - pointer.y;
         const pDist = Math.hypot(pdx, pdy);
         if (pDist < 180) {
-          const alpha = (1 - pDist / 180) * 0.24;
+          const alpha = (1 - pDist / 180) * (isDark ? 0.24 : 0.2);
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(pointer.x, pointer.y);
-          ctx.strokeStyle = `rgba(96, 165, 250, ${alpha.toFixed(3)})`;
+          ctx.strokeStyle = isDark
+            ? `rgba(96, 165, 250, ${alpha.toFixed(3)})`
+            : `rgba(37, 99, 235, ${alpha.toFixed(3)})`;
           ctx.lineWidth = 0.8;
           ctx.stroke();
         }
@@ -97,7 +109,7 @@ export function ConstellationBackdrop() {
           const dy = p.y - q.y;
           const dist = Math.hypot(dx, dy);
           if (dist < maxDist) {
-            const alpha = (1 - dist / maxDist) * 0.22;
+            const alpha = (1 - dist / maxDist) * (isDark ? 0.22 : 0.16);
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
@@ -110,7 +122,7 @@ export function ConstellationBackdrop() {
         // Draw node dot
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = colorForHue(p.hue, 0.55);
+        ctx.fillStyle = colorForHue(p.hue, isDark ? 0.55 : 0.36);
         ctx.fill();
       }
 

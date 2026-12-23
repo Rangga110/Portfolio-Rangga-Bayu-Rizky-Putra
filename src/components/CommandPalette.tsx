@@ -3,14 +3,17 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   Award,
+  Clock,
   Code2,
   Copy,
   FileCheck2,
   FileDown,
   FolderKanban,
   Mail,
+  Moon,
   Navigation,
   Search,
+  Sun,
   Users,
   X,
 } from 'lucide-react';
@@ -25,6 +28,13 @@ import {
   SKILL_GROUPS,
 } from '../data/portfolio';
 import { useLanguage } from '../i18n/LanguageContext';
+import {
+  getLocalizedCredential,
+  getLocalizedLeadership,
+  getLocalizedProject,
+  getLocalizedSkillGroup,
+} from '../i18n/content';
+import { useTheme } from '../theme/ThemeContext';
 
 type CommandGroup = 'Quick Actions' | 'Projects' | 'Credentials' | 'Capabilities & Leadership';
 
@@ -34,7 +44,7 @@ interface CommandEntry {
   title: string;
   subtitle: string;
   keywords: string;
-  icon: 'nav' | 'project' | 'cert' | 'award' | 'skill' | 'lead' | 'mail' | 'copy' | 'cv';
+  icon: 'nav' | 'project' | 'cert' | 'award' | 'skill' | 'lead' | 'mail' | 'copy' | 'cv' | 'theme-auto' | 'theme-light' | 'theme-dark';
   onSelect: () => void;
 }
 
@@ -55,7 +65,8 @@ export function CommandPalette({
   onOpenContact,
   onOpenResume,
 }: CommandPaletteProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const { isDaytime, setMode } = useTheme();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const [copiedNotice, setCopiedNotice] = useState(false);
@@ -76,45 +87,45 @@ export function CommandPalette({
       {
         id: 'nav-about',
         group: 'Quick Actions',
-        title: 'Capabilities & Stack',
-        subtitle: 'Jump to technical skills and tools',
-        keywords: 'about skills stack database engineering product',
+        title: t.command.navAboutTitle,
+        subtitle: t.command.navAboutSub,
+        keywords: 'about skills stack database engineering product keahlian teknologi',
         icon: 'nav',
         onSelect: () => jumpTo('#about'),
       },
       {
         id: 'nav-education',
         group: 'Quick Actions',
-        title: 'Education & Overview',
-        subtitle: 'UNMER Malang · S1 Sistem Informasi · Class 5F',
-        keywords: 'education unmer malang nim 24083000132 overview',
+        title: t.command.navEducationTitle,
+        subtitle: t.command.navEducationSub,
+        keywords: 'education unmer malang nim 24083000132 overview pendidikan s1 sistem informasi',
         icon: 'nav',
         onSelect: () => jumpTo('#education'),
       },
       {
         id: 'nav-leadership',
         group: 'Quick Actions',
-        title: 'Leadership & Community',
-        subtitle: 'BEM FTI, PKKMB, PKM-PM, KKN 24',
-        keywords: 'leadership campus bem fti pkkmb pkm kkn',
+        title: t.command.navLeadershipTitle,
+        subtitle: t.command.navLeadershipSub,
+        keywords: 'leadership campus bem fti pkkmb pkm kkn organisasi kepemimpinan',
         icon: 'nav',
         onSelect: () => jumpTo('#leadership'),
       },
       {
         id: 'nav-projects',
         group: 'Quick Actions',
-        title: 'Selected Projects',
-        subtitle: `Explore all ${PROJECTS.length} works`,
-        keywords: 'projects portfolio web mobile ux research',
+        title: t.command.navProjectsTitle,
+        subtitle: `${t.command.navProjectsSubPrefix} ${PROJECTS.length} ${t.projects.worksSuffix}`,
+        keywords: 'projects portfolio web mobile ux research proyek karya',
         icon: 'nav',
         onSelect: () => jumpTo('#projects'),
       },
       {
         id: 'nav-credentials',
         group: 'Quick Actions',
-        title: 'Credentials',
-        subtitle: 'Certificates, awards & committee records',
-        keywords: 'credentials certificates awards huawei pkkmb 3cc',
+        title: t.command.navCredentialsTitle,
+        subtitle: t.command.navCredentialsSub,
+        keywords: 'credentials certificates awards huawei pkkmb 3cc sertifikat penghargaan',
         icon: 'nav',
         onSelect: () => jumpTo('#credentials'),
       },
@@ -143,6 +154,42 @@ export function CommandPalette({
         },
       },
       {
+        id: 'action-theme-auto',
+        group: 'Quick Actions',
+        title: t.theme.autoLabel,
+        subtitle: isDaytime ? t.theme.autoDaySub : t.theme.autoNightSub,
+        keywords: 'theme auto time local clock daylight night dark light mode gelap terang otomatis',
+        icon: 'theme-auto',
+        onSelect: () => {
+          setMode('auto');
+          onClose();
+        },
+      },
+      {
+        id: 'action-theme-light',
+        group: 'Quick Actions',
+        title: t.theme.lightLabel,
+        subtitle: t.theme.lightSub,
+        keywords: 'theme light sun day bright mode terang siang',
+        icon: 'theme-light',
+        onSelect: () => {
+          setMode('light');
+          onClose();
+        },
+      },
+      {
+        id: 'action-theme-dark',
+        group: 'Quick Actions',
+        title: t.theme.darkLabel,
+        subtitle: t.theme.darkSub,
+        keywords: 'theme dark moon night mode gelap malam',
+        icon: 'theme-dark',
+        onSelect: () => {
+          setMode('dark');
+          onClose();
+        },
+      },
+      {
         id: 'action-copy-email',
         group: 'Quick Actions',
         title: copiedNotice ? t.command.copiedEmail : t.command.copyEmail,
@@ -160,67 +207,82 @@ export function CommandPalette({
       },
     ];
 
-    const projectEntries: CommandEntry[] = PROJECTS.map((project) => ({
-      id: `proj-${project.id}`,
-      group: 'Projects',
-      title: project.title,
-      subtitle: `${project.category} · ${project.tech.slice(0, 3).join(', ')}`,
-      keywords: `${project.title} ${project.subtitle} ${project.category} ${project.tech.join(' ')} ${project.summary}`,
-      icon: 'project',
-      onSelect: () => {
-        onClose();
-        onSelectProject(project);
-      },
-    }));
+    const projectEntries: CommandEntry[] = PROJECTS.map((rawProject) => {
+      const project = getLocalizedProject(rawProject, lang);
+      return {
+        id: `proj-${project.id}`,
+        group: 'Projects',
+        title: project.title,
+        subtitle: `${t.projects.categories[project.category]} · ${project.tech.slice(0, 3).join(', ')}`,
+        keywords: `${rawProject.title} ${project.title} ${project.subtitle} ${project.category} ${project.tech.join(' ')} ${project.summary}`,
+        icon: 'project',
+        onSelect: () => {
+          onClose();
+          onSelectProject(rawProject);
+        },
+      };
+    });
 
-    const certEntries: CommandEntry[] = CERTIFICATIONS.map((item) => ({
-      id: `cert-${item.id}`,
-      group: 'Credentials',
-      title: item.title,
-      subtitle: `${item.issuer} · ${item.referenceCode}`,
-      keywords: `${item.title} ${item.issuer} ${item.referenceCode} ${item.categoryLabel}`,
-      icon: 'cert',
-      onSelect: () => {
-        onClose();
-        onSelectCredential(item);
-      },
-    }));
+    const certEntries: CommandEntry[] = CERTIFICATIONS.map((rawItem) => {
+      const item = getLocalizedCredential(rawItem, lang);
+      return {
+        id: `cert-${item.id}`,
+        group: 'Credentials',
+        title: item.title,
+        subtitle: `${item.issuer} · ${item.referenceCode}`,
+        keywords: `${rawItem.title} ${item.title} ${item.issuer} ${item.referenceCode} ${item.categoryLabel}`,
+        icon: 'cert',
+        onSelect: () => {
+          onClose();
+          onSelectCredential(rawItem);
+        },
+      };
+    });
 
-    const awardEntries: CommandEntry[] = AWARDS.map((item) => ({
-      id: `award-${item.id}`,
-      group: 'Credentials',
-      title: item.title,
-      subtitle: `${item.issuer} · ${item.referenceCode}`,
-      keywords: `${item.title} ${item.issuer} ${item.referenceCode} ${item.categoryLabel}`,
-      icon: 'award',
-      onSelect: () => {
-        onClose();
-        onSelectCredential(item);
-      },
-    }));
+    const awardEntries: CommandEntry[] = AWARDS.map((rawItem) => {
+      const item = getLocalizedCredential(rawItem, lang);
+      return {
+        id: `award-${item.id}`,
+        group: 'Credentials',
+        title: item.title,
+        subtitle: `${item.issuer} · ${item.referenceCode}`,
+        keywords: `${rawItem.title} ${item.title} ${item.issuer} ${item.referenceCode} ${item.categoryLabel}`,
+        icon: 'award',
+        onSelect: () => {
+          onClose();
+          onSelectCredential(rawItem);
+        },
+      };
+    });
 
-    const skillEntries: CommandEntry[] = SKILL_GROUPS.map((group) => ({
-      id: `skill-${group.id}`,
-      group: 'Capabilities & Leadership',
-      title: group.title,
-      subtitle: group.skills.join(' · '),
-      keywords: `${group.title} ${group.skills.join(' ')} ${group.description}`,
-      icon: 'skill',
-      onSelect: () => jumpTo('#about'),
-    }));
+    const skillEntries: CommandEntry[] = SKILL_GROUPS.map((rawGroup) => {
+      const group = getLocalizedSkillGroup(rawGroup, lang);
+      return {
+        id: `skill-${group.id}`,
+        group: 'Capabilities & Leadership',
+        title: group.title,
+        subtitle: group.skills.join(' · '),
+        keywords: `${rawGroup.title} ${group.title} ${group.skills.join(' ')} ${group.description}`,
+        icon: 'skill',
+        onSelect: () => jumpTo('#about'),
+      };
+    });
 
-    const leadershipEntries: CommandEntry[] = LEADERSHIP_ITEMS.map((item) => ({
-      id: `lead-${item.id}`,
-      group: 'Capabilities & Leadership',
-      title: item.organization,
-      subtitle: `${item.role} · ${item.period}`,
-      keywords: `${item.organization} ${item.role} ${item.scope} ${item.highlights.join(' ')}`,
-      icon: 'lead',
-      onSelect: () => jumpTo('#leadership'),
-    }));
+    const leadershipEntries: CommandEntry[] = LEADERSHIP_ITEMS.map((rawItem) => {
+      const item = getLocalizedLeadership(rawItem, lang);
+      return {
+        id: `lead-${item.id}`,
+        group: 'Capabilities & Leadership',
+        title: item.organization,
+        subtitle: `${item.role} · ${item.period}`,
+        keywords: `${rawItem.organization} ${item.organization} ${item.role} ${item.scope} ${item.highlights.join(' ')}`,
+        icon: 'lead',
+        onSelect: () => jumpTo('#leadership'),
+      };
+    });
 
     return [...actions, ...projectEntries, ...certEntries, ...awardEntries, ...skillEntries, ...leadershipEntries];
-  }, [copiedNotice, onClose, onOpenContact, onOpenResume, onSelectCredential, onSelectProject, t.command]);
+  }, [copiedNotice, isDaytime, lang, onClose, onOpenContact, onOpenResume, onSelectCredential, onSelectProject, setMode, t.command, t.projects.categories, t.projects.worksSuffix, t.theme]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -304,11 +366,17 @@ export function CommandPalette({
       case 'mail':
         return <Mail className="h-4 w-4 text-blue-400" aria-hidden="true" />;
       case 'copy':
-        return <Copy className="h-4 w-4 text-slate-300" aria-hidden="true" />;
+        return <Copy className="h-4 w-4 text-slate-600 dark:text-slate-300" aria-hidden="true" />;
       case 'cv':
-        return <FileDown className="h-4 w-4 text-emerald-400" aria-hidden="true" />;
+        return <FileDown className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />;
+      case 'theme-auto':
+        return <Clock className="h-4 w-4 text-indigo-600 dark:text-indigo-300" aria-hidden="true" />;
+      case 'theme-light':
+        return <Sun className="h-4 w-4 text-amber-500" aria-hidden="true" />;
+      case 'theme-dark':
+        return <Moon className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />;
       default:
-        return <Navigation className="h-4 w-4 text-slate-400" aria-hidden="true" />;
+        return <Navigation className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />;
     }
   };
 
@@ -333,7 +401,7 @@ export function CommandPalette({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-[#040712]/78 px-3 pt-16 backdrop-blur-sm sm:px-6 sm:pt-24"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/45 px-3 pt-16 backdrop-blur-sm dark:bg-[#040712]/78 sm:px-6 sm:pt-24"
         >
           <motion.div
             initial={{ opacity: 0, y: -14, scale: 0.97 }}
@@ -341,24 +409,24 @@ export function CommandPalette({
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-700/80 bg-[#0b1122]/96 shadow-2xl shadow-blue-950/35 backdrop-blur-xl"
+            className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white/95 shadow-2xl shadow-slate-900/15 backdrop-blur-xl dark:border-slate-700/80 dark:bg-[#0b1122]/96 dark:shadow-blue-950/35"
           >
             {/* Search input row */}
-            <div className="flex items-center gap-3 border-b border-slate-800/90 px-4 py-3 sm:px-5">
-              <Search className="h-4 w-4 shrink-0 text-blue-400" aria-hidden="true" />
+            <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800/90 sm:px-5">
+              <Search className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t.command.placeholder}
-                className="w-full bg-transparent text-base text-slate-100 placeholder:text-slate-500 focus:outline-none sm:text-sm"
+                className="w-full bg-transparent text-base text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-500 sm:text-sm"
               />
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close search"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-700/70 text-slate-400 transition-colors hover:border-slate-500 hover:text-white cursor-pointer"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-500 transition-colors hover:border-slate-400 hover:text-slate-900 cursor-pointer dark:border-slate-700/70 dark:text-slate-400 dark:hover:border-slate-500 dark:hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -367,7 +435,7 @@ export function CommandPalette({
             {/* Results list */}
             <div className="max-h-[62vh] overflow-y-auto p-2 sm:max-h-[420px] sm:p-2.5">
               {grouped.length === 0 ? (
-                <div className="px-4 py-10 text-center text-sm text-slate-400">
+                <div className="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
                   {t.command.noResults} &ldquo;{query}&rdquo;.
                 </div>
               ) : (
@@ -389,20 +457,20 @@ export function CommandPalette({
                             onClick={item.onSelect}
                             className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors cursor-pointer ${
                               isSelected
-                                ? 'bg-blue-500/15 text-white ring-1 ring-inset ring-blue-500/35'
-                                : 'text-slate-200 hover:bg-slate-800/60'
+                                ? 'bg-blue-500/10 text-slate-950 ring-1 ring-inset ring-blue-500/30 dark:bg-blue-500/15 dark:text-white dark:ring-blue-500/35'
+                                : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/60'
                             }`}
                           >
-                            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-800 bg-[#050814]">
+                            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#050814]">
                               {renderIcon(item.icon)}
                             </span>
                             <div className="min-w-0 flex-1">
                               <div className="truncate text-sm font-medium">{item.title}</div>
-                              <div className="truncate text-xs text-slate-400">{item.subtitle}</div>
+                              <div className="truncate text-xs text-slate-500 dark:text-slate-400">{item.subtitle}</div>
                             </div>
                             <ArrowRight
                               className={`h-3.5 w-3.5 shrink-0 transition-opacity ${
-                                isSelected ? 'text-blue-300 opacity-100' : 'opacity-0'
+                                isSelected ? 'text-blue-600 opacity-100 dark:text-blue-300' : 'opacity-0'
                               }`}
                               aria-hidden="true"
                             />
@@ -416,7 +484,7 @@ export function CommandPalette({
             </div>
 
             {/* Subtle keyboard legend footer */}
-            <div className="hidden items-center justify-between border-t border-slate-800/90 bg-[#070d1d]/80 px-4 py-2 font-mono text-[10px] text-slate-500 sm:flex">
+            <div className="hidden items-center justify-between border-t border-slate-200 bg-slate-50/90 px-4 py-2 font-mono text-[10px] text-slate-500 dark:border-slate-800/90 dark:bg-[#070d1d]/80 sm:flex">
               <div className="flex items-center gap-3">
                 <span>↑↓ {t.command.navHint}</span>
                 <span>↵ {t.command.selectHint}</span>

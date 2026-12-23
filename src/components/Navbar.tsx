@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { FileDown, Github, Globe, Linkedin, Menu, Search, X } from 'lucide-react';
+import { Clock, FileDown, Github, Globe, Linkedin, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { PROFILE } from '../data/portfolio';
 import { useLanguage } from '../i18n/LanguageContext';
+import { useTheme } from '../theme/ThemeContext';
 
 interface NavbarProps {
   onOpenContact: () => void;
@@ -12,8 +13,24 @@ interface NavbarProps {
 
 export function Navbar({ onOpenContact, onOpenSearch, onOpenResume }: NavbarProps) {
   const { lang, toggleLang, t } = useLanguage();
+  const { mode, resolvedTheme, cycleMode } = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const themeLabel =
+    mode === 'auto'
+      ? t.theme.autoShort
+      : mode === 'light'
+        ? t.theme.lightShort
+        : t.theme.darkShort;
+
+  const ThemeIcon = mode === 'auto' ? Clock : resolvedTheme === 'dark' ? Moon : Sun;
+  const themeIconColor =
+    mode === 'auto'
+      ? 'text-indigo-500 dark:text-indigo-300'
+      : resolvedTheme === 'dark'
+        ? 'text-blue-400'
+        : 'text-amber-500';
 
   const navLinks = [
     { href: '#about', label: t.nav.about },
@@ -42,8 +59,8 @@ export function Navbar({ onOpenContact, onOpenSearch, onOpenResume }: NavbarProp
     <header
       className={`sticky top-0 z-40 w-full transition-colors duration-200 ${
         scrolled
-          ? 'border-b border-slate-800/80 bg-[#050814]/90 backdrop-blur-md'
-          : 'border-b border-transparent bg-[#050814]/65 backdrop-blur-sm'
+          ? 'border-b border-slate-200/85 bg-[#f6f8fc]/90 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#050814]/90'
+          : 'border-b border-transparent bg-[#f6f8fc]/70 backdrop-blur-sm dark:bg-[#050814]/65'
       }`}
     >
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:h-16 sm:gap-8 sm:px-6 lg:px-10">
@@ -52,7 +69,7 @@ export function Navbar({ onOpenContact, onOpenSearch, onOpenResume }: NavbarProp
           href="#top"
           aria-label={PROFILE.name}
           title={PROFILE.name}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700/80 bg-[#0b1122]/85 font-display text-sm font-bold tracking-tight text-slate-50 whitespace-nowrap shrink-0 transition-colors hover:border-blue-400/60 hover:text-blue-300 sm:h-10 sm:w-10 sm:text-base"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300/90 bg-white/90 font-display text-sm font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 shadow-xs transition-colors hover:border-blue-500/60 hover:text-blue-600 dark:border-slate-700/80 dark:bg-[#0b1122]/85 dark:text-slate-50 dark:shadow-none dark:hover:border-blue-400/60 dark:hover:text-blue-300 sm:h-10 sm:w-10 sm:text-base"
         >
           RB
         </a>
@@ -60,46 +77,56 @@ export function Navbar({ onOpenContact, onOpenSearch, onOpenResume }: NavbarProp
         {/* Zone 2: 5 concise single-line navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-slate-300"
+          className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-slate-600 dark:text-slate-300"
         >
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="group relative py-1 whitespace-nowrap shrink-0 transition-colors hover:text-white"
+              className="group relative py-1 whitespace-nowrap shrink-0 transition-colors hover:text-slate-950 dark:hover:text-white"
             >
               {link.label}
               <span
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-blue-500 transition-transform duration-200 group-hover:scale-x-100"
+                className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-blue-600 transition-transform duration-200 group-hover:scale-x-100 dark:bg-blue-500"
               />
             </a>
           ))}
         </nav>
 
-        {/* Zone 3: Quick search + language toggle + direct social links + primary action */}
-        <div className="hidden md:flex items-center gap-2 shrink-0">
+        {/* Zone 3: Quick search + theme cycle + language toggle + direct social links + primary action */}
+        <div className="hidden md:flex items-center gap-1.5 lg:gap-2 shrink-0">
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label="Quick search (Command K)"
             title={`${t.nav.search} (⌘K)`}
-            className="inline-flex h-9 w-9 items-center justify-center gap-2 rounded-lg border border-slate-700/75 bg-[#0b1122]/80 text-xs font-medium text-slate-300 whitespace-nowrap shrink-0 transition-colors hover:border-blue-400/55 hover:text-white cursor-pointer lg:w-auto lg:px-3"
+            className="inline-flex h-9 w-9 items-center justify-center gap-2 rounded-lg border border-slate-300/85 bg-white/85 text-xs font-medium text-slate-700 whitespace-nowrap shrink-0 transition-colors hover:border-blue-500/55 hover:text-slate-950 cursor-pointer dark:border-slate-700/75 dark:bg-[#0b1122]/80 dark:text-slate-300 dark:hover:border-blue-400/55 dark:hover:text-white lg:w-auto lg:px-3"
           >
-            <Search className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+            <Search className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
             <span className="hidden lg:inline">{t.nav.search}</span>
-            <kbd className="hidden rounded border border-slate-700 bg-[#050814] px-1.5 py-0.5 font-mono text-[10px] text-slate-400 lg:inline-block">
+            <kbd className="hidden rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:border-slate-700 dark:bg-[#050814] dark:text-slate-400 lg:inline-block">
               ⌘K
             </kbd>
+          </button>
+          <button
+            type="button"
+            onClick={cycleMode}
+            aria-label={`${t.theme.toggleTitle}: ${themeLabel}`}
+            title={`${t.theme.toggleTitle} (${themeLabel})`}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300/85 bg-white/85 px-2.5 font-mono text-[11px] font-medium text-slate-700 whitespace-nowrap shrink-0 transition-colors hover:border-blue-500/55 hover:text-slate-950 cursor-pointer dark:border-slate-700/75 dark:bg-[#0b1122]/80 dark:text-slate-200 dark:hover:border-blue-400/55 dark:hover:text-white"
+          >
+            <ThemeIcon className={`h-3.5 w-3.5 ${themeIconColor}`} aria-hidden="true" />
+            <span className="hidden xl:inline">{themeLabel}</span>
           </button>
           <button
             type="button"
             onClick={toggleLang}
             aria-label={lang === 'en' ? 'Switch language to Indonesian' : 'Switch language to English'}
             title={lang === 'en' ? 'Bahasa Indonesia' : 'English'}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-700/75 bg-[#0b1122]/80 px-2.5 font-mono text-[11px] font-medium uppercase text-slate-200 whitespace-nowrap shrink-0 transition-colors hover:border-blue-400/55 hover:text-white cursor-pointer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300/85 bg-white/85 px-2.5 font-mono text-[11px] font-medium uppercase text-slate-700 whitespace-nowrap shrink-0 transition-colors hover:border-blue-500/55 hover:text-slate-950 cursor-pointer dark:border-slate-700/75 dark:bg-[#0b1122]/80 dark:text-slate-200 dark:hover:border-blue-400/55 dark:hover:text-white"
           >
-            <Globe className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
+            <Globe className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
             <span>{lang.toUpperCase()}</span>
           </button>
           <a
@@ -108,7 +135,7 @@ export function Navbar({ onOpenContact, onOpenSearch, onOpenResume }: NavbarProp
             rel="noopener noreferrer"
             aria-label="GitHub profile"
             title="GitHub"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-300 transition-colors hover:bg-slate-800/70 hover:text-white"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-200/70 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white"
           >
             <Github className="h-4 w-4" aria-hidden="true" />
           </a>
@@ -118,7 +145,7 @@ export function Navbar({ onOpenContact, onOpenSearch, onOpenResume }: NavbarProp
             rel="noopener noreferrer"
             aria-label="LinkedIn profile"
             title="LinkedIn"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-300 transition-colors hover:bg-slate-800/70 hover:text-white"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-200/70 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white"
           >
             <Linkedin className="h-4 w-4" aria-hidden="true" />
           </a>
@@ -131,22 +158,31 @@ export function Navbar({ onOpenContact, onOpenSearch, onOpenResume }: NavbarProp
           </button>
         </div>
 
-        {/* Mobile actions: language toggle + search icon + menu trigger */}
-        <div className="flex items-center gap-2 md:hidden">
+        {/* Mobile actions: theme toggle + language toggle + search icon + menu trigger */}
+        <div className="flex items-center gap-1.5 md:hidden">
+          <button
+            type="button"
+            onClick={cycleMode}
+            aria-label={`${t.theme.toggleTitle}: ${themeLabel}`}
+            title={`${t.theme.toggleTitle} (${themeLabel})`}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300/85 bg-white/85 text-slate-700 transition-colors hover:border-blue-500/55 hover:text-slate-950 dark:border-slate-800 dark:bg-[#0b1122]/70 dark:text-slate-200 dark:hover:border-blue-400/55 dark:hover:text-white"
+          >
+            <ThemeIcon className={`h-4 w-4 ${themeIconColor}`} aria-hidden="true" />
+          </button>
           <button
             type="button"
             onClick={toggleLang}
             aria-label={lang === 'en' ? 'Switch language to Indonesian' : 'Switch language to English'}
-            className="inline-flex h-10 items-center gap-1 rounded-lg border border-slate-800 bg-[#0b1122]/70 px-2.5 font-mono text-[11px] font-medium uppercase text-slate-200 transition-colors hover:border-blue-400/55 hover:text-white"
+            className="inline-flex h-10 items-center gap-1 rounded-lg border border-slate-300/85 bg-white/85 px-2.5 font-mono text-[11px] font-medium uppercase text-slate-700 transition-colors hover:border-blue-500/55 hover:text-slate-950 dark:border-slate-800 dark:bg-[#0b1122]/70 dark:text-slate-200 dark:hover:border-blue-400/55 dark:hover:text-white"
           >
-            <Globe className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
+            <Globe className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
             <span>{lang.toUpperCase()}</span>
           </button>
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label="Open quick search"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-800 bg-[#0b1122]/70 text-slate-200 transition-colors hover:border-blue-400/55 hover:text-white"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300/85 bg-white/85 text-slate-700 transition-colors hover:border-blue-500/55 hover:text-slate-950 dark:border-slate-800 dark:bg-[#0b1122]/70 dark:text-slate-200 dark:hover:border-blue-400/55 dark:hover:text-white"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -156,7 +192,7 @@ export function Navbar({ onOpenContact, onOpenSearch, onOpenResume }: NavbarProp
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-800 bg-[#0b1122]/70 text-slate-200 transition-colors hover:border-slate-700 hover:text-white"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300/85 bg-white/85 text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-950 dark:border-slate-800 dark:bg-[#0b1122]/70 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:text-white"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -173,7 +209,7 @@ export function Navbar({ onOpenContact, onOpenSearch, onOpenResume }: NavbarProp
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="border-t border-slate-800 bg-[#050814]/95 px-4 py-4 backdrop-blur-md sm:px-6 sm:py-5 md:hidden"
+            className="border-t border-slate-200 bg-[#f6f8fc]/95 px-4 py-4 backdrop-blur-md dark:border-slate-800 dark:bg-[#050814]/95 sm:px-6 sm:py-5 md:hidden"
           >
             <div className="flex flex-col space-y-0.5">
               {navLinks.map((link) => (
@@ -181,13 +217,27 @@ export function Navbar({ onOpenContact, onOpenSearch, onOpenResume }: NavbarProp
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className="flex min-h-[42px] items-center border-b border-slate-800/60 text-[15px] font-medium text-slate-200 transition-colors hover:text-blue-400"
+                  className="flex min-h-[42px] items-center border-b border-slate-200/80 text-[15px] font-medium text-slate-700 transition-colors hover:text-blue-600 dark:border-slate-800/60 dark:text-slate-200 dark:hover:text-blue-400"
                 >
                   {link.label}
                 </a>
               ))}
             </div>
             <div className="mt-4 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={cycleMode}
+                className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg border border-slate-300/85 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition-colors hover:border-blue-500/55 dark:border-slate-700/80 dark:bg-[#0b1122] dark:text-slate-200 dark:hover:border-blue-400/55"
+              >
+                <ThemeIcon className={`h-3.5 w-3.5 ${themeIconColor}`} aria-hidden="true" />
+                <span>
+                  {mode === 'auto'
+                    ? `${t.theme.autoLabel} · ${resolvedTheme === 'dark' ? t.theme.darkShort : t.theme.lightShort}`
+                    : mode === 'light'
+                      ? t.theme.lightLabel
+                      : t.theme.darkLabel}
+                </span>
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -204,17 +254,17 @@ export function Navbar({ onOpenContact, onOpenSearch, onOpenResume }: NavbarProp
                   setMobileOpen(false);
                   onOpenResume();
                 }}
-                className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg border border-slate-700/80 bg-[#0b1122] px-4 py-2 text-sm font-medium text-slate-200 transition-colors hover:border-blue-400/55 hover:text-white"
+                className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg border border-slate-300/85 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:border-blue-500/55 hover:text-slate-950 dark:border-slate-700/80 dark:bg-[#0b1122] dark:text-slate-200 dark:hover:border-blue-400/55 dark:hover:text-white"
               >
-                <FileDown className="h-4 w-4 text-blue-400" aria-hidden="true" />
+                <FileDown className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
                 {t.hero.downloadCv}
               </button>
-              <div className="flex items-center justify-center gap-6 pt-1 text-sm text-slate-300">
+              <div className="flex items-center justify-center gap-6 pt-1 text-sm text-slate-600 dark:text-slate-300">
                 <a
                   href={PROFILE.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[40px] inline-flex items-center hover:text-blue-300"
+                  className="min-h-[40px] inline-flex items-center hover:text-blue-600 dark:hover:text-blue-300"
                 >
                   LinkedIn
                 </a>
@@ -222,7 +272,7 @@ export function Navbar({ onOpenContact, onOpenSearch, onOpenResume }: NavbarProp
                   href={PROFILE.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[40px] inline-flex items-center hover:text-blue-300"
+                  className="min-h-[40px] inline-flex items-center hover:text-blue-600 dark:hover:text-blue-300"
                 >
                   GitHub
                 </a>

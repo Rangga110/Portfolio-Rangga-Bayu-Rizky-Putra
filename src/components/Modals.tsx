@@ -17,6 +17,11 @@ import {
 import { CredentialItem, PROFILE, ProjectItem } from '../data/portfolio';
 import { ProjectVisual } from './ProjectVisual';
 import { useLanguage } from '../i18n/LanguageContext';
+import {
+  getLocalizedCredential,
+  getLocalizedProfile,
+  getLocalizedProject,
+} from '../i18n/content';
 
 interface StoredInquiry {
   id: string;
@@ -50,8 +55,9 @@ interface ProjectModalProps {
   onClose: () => void;
 }
 
-export function ProjectModal({ project, onClose }: ProjectModalProps) {
-  const { t } = useLanguage();
+export function ProjectModal({ project: rawProject, onClose }: ProjectModalProps) {
+  const { lang, t } = useLanguage();
+  const project = rawProject ? getLocalizedProject(rawProject, lang) : null;
   useModalEffects(Boolean(project), onClose);
 
   return (
@@ -65,7 +71,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#060a14]/85 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-sm dark:bg-[#060a14]/85 sm:p-6"
           onClick={onClose}
         >
           <motion.div
@@ -74,68 +80,68 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-700/80 bg-[#0b1122] shadow-2xl sm:max-h-[90vh]"
+            className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700/80 dark:bg-[#0b1122] sm:max-h-[90vh]"
           >
-            <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3 sm:px-6 sm:py-4">
-              <div className="text-[11px] text-slate-400 sm:text-xs">
-                {project.category}
-                <span className="mx-1.5 text-slate-600" aria-hidden="true">·</span>
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800 sm:px-6 sm:py-4">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">
+                {t.projects.categories[project.category]}
+                <span className="mx-1.5 text-slate-400 dark:text-slate-600" aria-hidden="true">·</span>
                 <span className="font-mono tabular-nums">{project.year}</span>
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close project details"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-700/80 text-slate-300 transition-colors hover:border-slate-500 hover:text-white cursor-pointer"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-950 cursor-pointer dark:border-slate-700/80 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div className="overflow-y-auto">
-              <div className="aspect-[16/9] w-full border-b border-slate-800 bg-[#080d1d]">
+              <div className="aspect-[16/9] w-full border-b border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-[#080d1d]">
                 <ProjectVisual project={project} className="h-full w-full" />
               </div>
 
               <div className="p-4 sm:p-6 lg:p-8">
                 <h2
                   id="project-modal-title"
-                  className="font-display text-xl font-semibold text-slate-50 sm:text-2xl lg:text-3xl"
+                  className="font-display text-xl font-semibold text-slate-900 dark:text-slate-50 sm:text-2xl lg:text-3xl"
                 >
                   {project.title}
                 </h2>
-                <p className="mt-1.5 text-xs font-medium text-cyan-300/90 sm:text-sm">
+                <p className="mt-1.5 text-xs font-medium text-cyan-700 dark:text-cyan-300/90 sm:text-sm">
                   {project.subtitle}
                 </p>
 
-                <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:mt-4 sm:text-base">
+                <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:mt-4 sm:text-base">
                   {project.summary}
                 </p>
 
-                <div className="mt-5 border-t border-slate-800 pt-4 sm:mt-6 sm:pt-5">
-                  <h3 className="text-xs font-medium text-slate-400">
+                <div className="mt-5 border-t border-slate-200 pt-4 dark:border-slate-800 sm:mt-6 sm:pt-5">
+                  <h3 className="text-xs font-medium text-slate-500 dark:text-slate-400">
                     {t.modals.executionImpact}
                   </h3>
-                  <ul className="mt-2.5 space-y-2 text-[13px] leading-relaxed text-slate-200 sm:mt-3 sm:text-sm">
+                  <ul className="mt-2.5 space-y-2 text-[13px] leading-relaxed text-slate-700 dark:text-slate-200 sm:mt-3 sm:text-sm">
                     {project.impact.map((point) => (
                       <li key={point} className="flex gap-2.5 sm:gap-3">
-                        <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-emerald-400" aria-hidden="true" />
+                        <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400" aria-hidden="true" />
                         <span>{point}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="mt-5 border-t border-slate-800 pt-4 sm:mt-6 sm:pt-5">
-                  <h3 className="text-xs font-medium text-slate-400">
+                <div className="mt-5 border-t border-slate-200 pt-4 dark:border-slate-800 sm:mt-6 sm:pt-5">
+                  <h3 className="text-xs font-medium text-slate-500 dark:text-slate-400">
                     {t.modals.stackMethods}
                   </h3>
-                  <p className="mt-2 font-mono text-[11px] leading-relaxed text-slate-200 sm:text-xs">
+                  <p className="mt-2 font-mono text-[11px] leading-relaxed text-slate-700 dark:text-slate-200 sm:text-xs">
                     {project.tech.map((techItem, i) => (
                       <span key={techItem}>
                         {techItem}
                         {i < project.tech.length - 1 && (
-                          <span className="mx-1.5 text-slate-600 sm:mx-2" aria-hidden="true">·</span>
+                          <span className="mx-1.5 text-slate-400 dark:text-slate-600 sm:mx-2" aria-hidden="true">·</span>
                         )}
                       </span>
                     ))}
@@ -158,15 +164,15 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                     href={project.repoUrl || PROFILE.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-slate-700 bg-[#050814] px-4 py-2 text-sm font-medium text-slate-200 transition-colors hover:border-blue-400/60 hover:text-white"
+                    className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:border-blue-500/60 hover:text-slate-950 dark:border-slate-700 dark:bg-[#050814] dark:text-slate-200 dark:hover:border-blue-400/60 dark:hover:text-white"
                   >
-                    <Github className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                    <Github className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                     {project.repoUrl ? t.modals.sourceCode : t.modals.viewGithub}
                   </a>
                   <button
                     type="button"
                     onClick={onClose}
-                    className="inline-flex min-h-[42px] items-center justify-center rounded-lg border border-slate-700/80 px-4 py-2 text-sm font-medium text-slate-300 transition-colors hover:border-slate-500 hover:text-white cursor-pointer"
+                    className="inline-flex min-h-[42px] items-center justify-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-950 cursor-pointer dark:border-slate-700/80 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-white"
                   >
                     {t.modals.closePreview}
                   </button>
@@ -185,8 +191,9 @@ interface CredentialModalProps {
   onClose: () => void;
 }
 
-export function CredentialModal({ credential, onClose }: CredentialModalProps) {
-  const { t } = useLanguage();
+export function CredentialModal({ credential: rawCredential, onClose }: CredentialModalProps) {
+  const { lang, t } = useLanguage();
+  const credential = rawCredential ? getLocalizedCredential(rawCredential, lang) : null;
   useModalEffects(Boolean(credential), onClose);
   const [copiedCode, setCopiedCode] = useState(false);
 
@@ -212,7 +219,7 @@ export function CredentialModal({ credential, onClose }: CredentialModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#060a14]/85 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-sm dark:bg-[#060a14]/85 sm:p-6"
           onClick={onClose}
         >
           <motion.div
@@ -221,10 +228,10 @@ export function CredentialModal({ credential, onClose }: CredentialModalProps) {
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-xl border border-slate-700/80 bg-[#0b1122] shadow-2xl"
+            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700/80 dark:bg-[#0b1122]"
           >
-            <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3 sm:px-6 sm:py-4">
-              <div className="text-[11px] font-medium text-slate-400 sm:text-xs">
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800 sm:px-6 sm:py-4">
+              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:text-xs">
                 {credential.type === 'certification'
                   ? t.modals.certRecord
                   : t.modals.awardRecord}
@@ -233,30 +240,30 @@ export function CredentialModal({ credential, onClose }: CredentialModalProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close credential preview"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-700/80 text-slate-300 transition-colors hover:border-slate-500 hover:text-white cursor-pointer"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-950 cursor-pointer dark:border-slate-700/80 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div className="p-4 sm:p-6 lg:p-8">
-              <div className="text-[11px] text-slate-400 sm:text-xs">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">
                 {credential.categoryLabel}
-                <span className="mx-1.5 text-slate-600" aria-hidden="true">·</span>
+                <span className="mx-1.5 text-slate-400 dark:text-slate-600" aria-hidden="true">·</span>
                 <span className="font-mono tabular-nums">{credential.year}</span>
               </div>
               <h2
                 id="credential-modal-title"
-                className="mt-2 font-display text-xl font-semibold leading-snug text-slate-50 sm:text-2xl"
+                className="mt-2 font-display text-xl font-semibold leading-snug text-slate-900 dark:text-slate-50 sm:text-2xl"
               >
                 {credential.title}
               </h2>
-              <p className="mt-1 text-[13px] font-medium text-cyan-200/90 sm:text-sm">
+              <p className="mt-1 text-[13px] font-medium text-cyan-700 dark:text-cyan-200/90 sm:text-sm">
                 {credential.issuer}
               </p>
 
               {credential.image && (
-                <div className="mt-5 overflow-hidden rounded-lg border border-slate-700/80 bg-[#050814]">
+                <div className="mt-5 overflow-hidden rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700/80 dark:bg-[#050814]">
                   <img
                     src={credential.image}
                     alt={`${credential.title} certificate preview`}
@@ -265,37 +272,37 @@ export function CredentialModal({ credential, onClose }: CredentialModalProps) {
                 </div>
               )}
 
-              <div className="mt-5 rounded-lg border border-slate-700/80 bg-[#050814] p-4 sm:mt-6 sm:p-6">
-                <div className="flex items-center justify-between gap-3 border-b border-slate-800/80 pb-3 sm:pb-4">
-                  <div className="flex min-w-0 items-center gap-2 text-[11px] font-medium text-slate-300 sm:gap-2.5 sm:text-xs">
-                    <FileText className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
+              <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-700/80 dark:bg-[#050814] sm:mt-6 sm:p-6">
+                <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-3 dark:border-slate-800/80 sm:pb-4">
+                  <div className="flex min-w-0 items-center gap-2 text-[11px] font-medium text-slate-700 dark:text-slate-300 sm:gap-2.5 sm:text-xs">
+                    <FileText className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
                     <span className="truncate">{t.modals.holderPrefix}: {PROFILE.name}</span>
                   </div>
-                  <span className="font-mono text-[11px] text-slate-400 tabular-nums shrink-0">
+                  <span className="font-mono text-[11px] text-slate-500 tabular-nums shrink-0 dark:text-slate-400">
                     {credential.year}
                   </span>
                 </div>
 
                 <div className="mt-3.5 flex flex-col gap-3 sm:mt-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
-                    <div className="text-[11px] text-slate-400 sm:text-xs">{t.modals.docNumber}</div>
-                    <div className="mt-1 font-mono text-xs font-medium text-cyan-300 break-all tabular-nums sm:text-sm">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">{t.modals.docNumber}</div>
+                    <div className="mt-1 font-mono text-xs font-medium text-cyan-700 break-all tabular-nums dark:text-cyan-300 sm:text-sm">
                       {credential.referenceCode}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={handleCopyCode}
-                    className="inline-flex min-h-[36px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-cyan-400/50 hover:text-cyan-300 cursor-pointer"
+                    className="inline-flex min-h-[36px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-cyan-600/50 hover:text-cyan-700 cursor-pointer dark:border-slate-700 dark:bg-transparent dark:text-slate-200 dark:hover:border-cyan-400/50 dark:hover:text-cyan-300"
                   >
                     {copiedCode ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                        <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                         {t.modals.copied}
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                        <Copy className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                         {t.modals.copyCode}
                       </>
                     )}
@@ -303,19 +310,19 @@ export function CredentialModal({ credential, onClose }: CredentialModalProps) {
                 </div>
 
                 {credential.note && (
-                  <p className="mt-4 border-t border-slate-800/80 pt-3 text-xs leading-relaxed text-amber-200/90">
+                  <p className="mt-4 border-t border-slate-200 pt-3 text-xs leading-relaxed text-amber-700 dark:border-slate-800/80 dark:text-amber-200/90">
                     {t.credentials.notePrefix}: {credential.note}
                   </p>
                 )}
 
                 {!credential.image && (
-                  <p className="mt-4 border-t border-slate-800/80 pt-3 text-[11px] leading-relaxed text-slate-400">
+                  <p className="mt-4 border-t border-slate-200 pt-3 text-[11px] leading-relaxed text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
                     {t.credentials.scanPlaceholder}
                   </p>
                 )}
               </div>
 
-              <p className="mt-5 text-sm leading-relaxed text-slate-300">
+              <p className="mt-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                 {credential.summary}
               </p>
 
@@ -323,7 +330,7 @@ export function CredentialModal({ credential, onClose }: CredentialModalProps) {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="inline-flex min-h-[40px] items-center rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 transition-colors hover:border-slate-500 hover:text-white cursor-pointer"
+                  className="inline-flex min-h-[40px] items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-950 cursor-pointer dark:border-slate-700 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:text-white"
                 >
                   {t.modals.close}
                 </button>
@@ -342,7 +349,8 @@ interface ContactDrawerProps {
 }
 
 export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const profile = getLocalizedProfile(lang);
   useModalEffects(isOpen, onClose);
   const [copied, setCopied] = useState(false);
   const [senderName, setSenderName] = useState('');
@@ -385,13 +393,13 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
       };
 
       if (!response.ok || !data.ok) {
-        setErrorMsg(data.error || 'Could not send your message. Please try again.');
+        setErrorMsg(data.error || t.modals.errorSend);
         return;
       }
 
       setResult({ id: data.id || '', emailDelivered: Boolean(data.emailDelivered) });
     } catch {
-      setErrorMsg('Server is currently unreachable. You can send an email directly below.');
+      setErrorMsg(t.modals.errorUnreachable);
     } finally {
       setSubmitting(false);
     }
@@ -422,7 +430,7 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex justify-end bg-[#060a14]/75 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex justify-end bg-slate-900/45 backdrop-blur-sm dark:bg-[#060a14]/75"
           onClick={onClose}
         >
           <motion.div
@@ -431,12 +439,12 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
             exit={{ x: '100%' }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-slate-800 bg-[#080d1d] shadow-2xl"
+            className="flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#080d1d]"
           >
-            <div className="flex items-center justify-between border-b border-slate-800 px-4 py-4 sm:px-6 sm:py-5">
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4 dark:border-slate-800 sm:px-6 sm:py-5">
               <h2
                 id="contact-drawer-title"
-                className="font-display text-lg font-semibold text-slate-50 sm:text-xl"
+                className="font-display text-lg font-semibold text-slate-900 dark:text-slate-50 sm:text-xl"
               >
                 {t.modals.contactTitle}
               </h2>
@@ -444,7 +452,7 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close contact drawer"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-700/80 text-slate-300 transition-colors hover:border-slate-500 hover:text-white cursor-pointer"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-950 cursor-pointer dark:border-slate-700/80 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -452,28 +460,28 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
 
             <div className="flex-1 space-y-5 p-4 sm:space-y-7 sm:p-6">
               <div>
-                <p className="text-sm leading-relaxed text-slate-300">
+                <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                   {t.modals.contactIntro}
                 </p>
-                <p className="mt-2 text-xs text-slate-400">{PROFILE.location}</p>
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{profile.location}</p>
               </div>
 
-              <div className="space-y-3 border-t border-slate-800 pt-5">
-                <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#050814] px-4 py-3">
+              <div className="space-y-3 border-t border-slate-200 pt-5 dark:border-slate-800">
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-[#050814]">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <Mail className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
-                    <span className="truncate font-mono text-xs text-slate-200">
+                    <Mail className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
+                    <span className="truncate font-mono text-xs text-slate-800 dark:text-slate-200">
                       {PROFILE.email}
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={handleCopyEmail}
-                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300 cursor-pointer"
+                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-cyan-700 transition-colors hover:text-cyan-800 cursor-pointer dark:text-cyan-400 dark:hover:text-cyan-300"
                   >
                     {copied ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                        <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                         {t.modals.copied}
                       </>
                     ) : (
@@ -490,31 +498,31 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
                     href={PROFILE.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-slate-800 bg-[#050814] px-3 text-sm font-medium text-slate-200 transition-colors hover:border-slate-600 hover:text-white"
+                    className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-950 dark:border-slate-800 dark:bg-[#050814] dark:text-slate-200 dark:hover:border-slate-600 dark:hover:text-white"
                   >
-                    <Linkedin className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                    <Linkedin className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                     LinkedIn
                   </a>
                   <a
                     href={PROFILE.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-slate-800 bg-[#050814] px-3 text-sm font-medium text-slate-200 transition-colors hover:border-slate-600 hover:text-white"
+                    className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-950 dark:border-slate-800 dark:bg-[#050814] dark:text-slate-200 dark:hover:border-slate-600 dark:hover:text-white"
                   >
-                    <Github className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                    <Github className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                     GitHub
                   </a>
                 </div>
               </div>
 
-              <div className="border-t border-slate-800 pt-5">
+              <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
                 {result ? (
-                  <div className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 p-5">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-emerald-300">
+                  <div className="rounded-lg border border-emerald-500/40 bg-emerald-50 p-5 dark:border-emerald-500/35 dark:bg-emerald-500/10">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
                       <Check className="h-4 w-4" aria-hidden="true" />
                       {t.modals.messageSent}
                     </div>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-200">
+                    <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
                       {t.modals.messageSavedNote}
                       {result.emailDelivered
                         ? t.modals.emailDispatchedNote
@@ -530,7 +538,7 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
                       </button>
                       <a
                         href={mailtoHref}
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-700 px-4 py-2 text-xs font-medium text-slate-200 transition-colors hover:border-slate-500"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 transition-colors hover:border-slate-400 dark:border-slate-700 dark:text-slate-200 dark:hover:border-slate-500"
                       >
                         {t.modals.emailDirectly}
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -542,13 +550,13 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
                     {errorMsg && (
                       <div
                         role="alert"
-                        className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200"
+                        className="rounded-lg border border-rose-500/40 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 dark:bg-rose-500/10 dark:text-rose-200"
                       >
                         {errorMsg}
                       </div>
                     )}
                     <div>
-                      <label htmlFor="contact-name" className="block text-xs font-medium text-slate-300">
+                      <label htmlFor="contact-name" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                         {t.modals.nameLabel}
                       </label>
                       <input
@@ -560,11 +568,11 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
                         value={senderName}
                         onChange={(e) => setSenderName(e.target.value)}
                         placeholder={t.modals.namePlaceholder}
-                        className="mt-1.5 w-full rounded-lg border border-slate-700 bg-[#050814] px-3.5 py-2.5 text-base text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none sm:text-sm"
+                        className="mt-1.5 w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#050814] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-cyan-400 sm:text-sm"
                       />
                     </div>
                     <div>
-                      <label htmlFor="contact-email" className="block text-xs font-medium text-slate-300">
+                      <label htmlFor="contact-email" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                         {t.modals.emailLabel}
                       </label>
                       <input
@@ -575,11 +583,11 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
                         value={senderEmail}
                         onChange={(e) => setSenderEmail(e.target.value)}
                         placeholder={t.modals.emailPlaceholder}
-                        className="mt-1.5 w-full rounded-lg border border-slate-700 bg-[#050814] px-3.5 py-2.5 text-base text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none sm:text-sm"
+                        className="mt-1.5 w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#050814] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-cyan-400 sm:text-sm"
                       />
                     </div>
                     <div>
-                      <label htmlFor="contact-message" className="block text-xs font-medium text-slate-300">
+                      <label htmlFor="contact-message" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                         {t.modals.messageLabel}
                       </label>
                       <textarea
@@ -591,7 +599,7 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
                         placeholder={t.modals.messagePlaceholder}
-                        className="mt-1.5 w-full resize-none rounded-lg border border-slate-700 bg-[#050814] px-3.5 py-2.5 text-base text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none sm:text-sm"
+                        className="mt-1.5 w-full resize-none rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#050814] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-cyan-400 sm:text-sm"
                       />
                     </div>
                     <button
@@ -625,6 +633,7 @@ interface AdminInboxModalProps {
 }
 
 export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
+  const { lang, t } = useLanguage();
   useModalEffects(isOpen, onClose);
   // Session token lives strictly in React memory (never persisted to localStorage)
   const [token, setToken] = useState<string | null>(null);
@@ -644,17 +653,17 @@ export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
       });
       if (res.status === 401) {
         setToken(null);
-        setAuthError('Session expired. Please sign in again.');
+        setAuthError(t.admin.sessionExpired);
         return;
       }
       const data = (await res.json()) as { inquiries?: StoredInquiry[] };
       setInquiries(Array.isArray(data.inquiries) ? data.inquiries : []);
     } catch {
-      setAuthError('Unable to load inbox messages.');
+      setAuthError(t.admin.loadError);
     } finally {
       setInquiriesLoading(false);
     }
-  }, []);
+  }, [t.admin.loadError, t.admin.sessionExpired]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -667,7 +676,7 @@ export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
         const data = (await res.json()) as { needsSetup?: boolean };
         if (active) setNeedsSetup(Boolean(data.needsSetup));
       } catch {
-        if (active) setAuthError('Unable to reach server.');
+        if (active) setAuthError(t.admin.unreachable);
       } finally {
         if (active) setStatusLoading(false);
       }
@@ -676,7 +685,7 @@ export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
     return () => {
       active = false;
     };
-  }, [isOpen]);
+  }, [isOpen, t.admin.unreachable]);
 
   useEffect(() => {
     if (isOpen && token) {
@@ -698,14 +707,14 @@ export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
       });
       const data = (await res.json()) as { token?: string; error?: string };
       if (!res.ok || !data.token) {
-        setAuthError(data.error || 'Authentication failed.');
+        setAuthError(data.error || t.admin.authFailed);
         return;
       }
       setNeedsSetup(false);
       setPassword('');
       setToken(data.token);
     } catch {
-      setAuthError('Network error while contacting server.');
+      setAuthError(t.admin.networkError);
     } finally {
       setAuthSubmitting(false);
     }
@@ -722,7 +731,7 @@ export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
         setInquiries((prev) => prev.filter((item) => item.id !== id));
       }
     } catch {
-      setAuthError('Could not remove message.');
+      setAuthError(t.admin.removeError);
     }
   };
 
@@ -744,7 +753,7 @@ export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#060a14]/85 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-sm dark:bg-[#060a14]/85 sm:p-6"
           onClick={onClose}
         >
           <motion.div
@@ -753,29 +762,29 @@ export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-700/80 bg-[#0b1122] shadow-2xl sm:max-h-[85vh]"
+            className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700/80 dark:bg-[#0b1122] sm:max-h-[85vh]"
           >
-            <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3 sm:px-6 sm:py-4">
-              <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-                <Lock className="h-4 w-4 text-cyan-400" aria-hidden="true" />
-                <span id="owner-inbox-title">Owner Inbox</span>
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800 sm:px-6 sm:py-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <Lock className="h-4 w-4 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
+                <span id="owner-inbox-title">{t.admin.title}</span>
               </div>
               <div className="flex items-center gap-2">
                 {token && (
                   <button
                     type="button"
                     onClick={handleSignOut}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-700 px-3 text-xs font-medium text-slate-300 transition-colors hover:border-slate-500 hover:text-white cursor-pointer"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-300 px-3 text-xs font-medium text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-950 cursor-pointer dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-white"
                   >
                     <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                    Sign Out
+                    {t.admin.signOut}
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Close owner inbox"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-700/80 text-slate-300 transition-colors hover:border-slate-500 hover:text-white cursor-pointer"
+                  aria-label={t.modals.close}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-950 cursor-pointer dark:border-slate-700/80 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -784,35 +793,33 @@ export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
 
             <div className="flex-1 overflow-y-auto p-4 sm:p-6">
               {statusLoading ? (
-                <div className="flex items-center justify-center py-12 text-sm text-slate-400">
+                <div className="flex items-center justify-center py-12 text-sm text-slate-500 dark:text-slate-400">
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-                  Checking server status...
+                  {t.admin.checkingStatus}
                 </div>
               ) : !token ? (
                 <form onSubmit={handleAuthSubmit} className="mx-auto max-w-sm space-y-4 py-4">
                   <div>
-                    <h3 className="font-display text-lg font-semibold text-slate-50">
-                      {needsSetup ? 'Set Owner Password' : 'Owner Sign In'}
+                    <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-50">
+                      {needsSetup ? t.admin.setupTitle : t.admin.signInTitle}
                     </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-                      {needsSetup
-                        ? 'First-run setup: create a private password (at least 8 characters) to lock and access messages submitted via the portfolio Contact form. You can also configure ADMIN_PASSCODE in your server environment.'
-                        : 'Enter your owner password to view inquiries saved on the server.'}
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                      {needsSetup ? t.admin.setupDesc : t.admin.signInDesc}
                     </p>
                   </div>
 
                   {authError && (
                     <div
                       role="alert"
-                      className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200"
+                      className="rounded-lg border border-rose-500/40 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 dark:bg-rose-500/10 dark:text-rose-200"
                     >
                       {authError}
                     </div>
                   )}
 
                   <div>
-                    <label htmlFor="owner-password" className="block text-xs font-medium text-slate-300">
-                      Password
+                    <label htmlFor="owner-password" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                      {t.admin.passwordLabel}
                     </label>
                     <input
                       id="owner-password"
@@ -821,8 +828,8 @@ export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
                       minLength={needsSetup ? 8 : 1}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder={needsSetup ? 'Choose at least 8 characters' : 'Enter password'}
-                      className="mt-1.5 w-full rounded-lg border border-slate-700 bg-[#050814] px-3.5 py-2.5 text-base text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none sm:text-sm"
+                      placeholder={needsSetup ? t.admin.setupPlaceholder : t.admin.signInPlaceholder}
+                      className="mt-1.5 w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-[#050814] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-cyan-400 sm:text-sm"
                     />
                   </div>
 
@@ -834,52 +841,53 @@ export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
                     {authSubmitting ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                        {needsSetup ? 'Saving...' : 'Signing In...'}
+                        {needsSetup ? t.admin.saving : t.admin.signingIn}
                       </>
                     ) : needsSetup ? (
-                      'Save Password & Open Inbox'
+                      t.admin.saveAndOpen
                     ) : (
-                      'Unlock Inbox'
+                      t.admin.unlockInbox
                     )}
                   </button>
                 </form>
               ) : inquiriesLoading ? (
-                <div className="flex items-center justify-center py-12 text-sm text-slate-400">
+                <div className="flex items-center justify-center py-12 text-sm text-slate-500 dark:text-slate-400">
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-                  Loading messages...
+                  {t.admin.loadingMessages}
                 </div>
               ) : inquiries.length === 0 ? (
                 <div className="py-12 text-center">
-                  <p className="text-sm font-medium text-slate-200">No inquiries yet</p>
-                  <p className="mt-1 text-xs text-slate-400">
-                    Messages submitted through the Contact drawer will appear here.
+                  <p className="text-sm font-medium text-slate-800 dark:text-slate-200">{t.admin.emptyTitle}</p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    {t.admin.emptyDesc}
                   </p>
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="text-xs text-slate-400 tabular-nums">
-                    {inquiries.length} {inquiries.length === 1 ? 'message' : 'messages'} stored
+                  <div className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
+                    {inquiries.length}{' '}
+                    {inquiries.length === 1 ? t.admin.storedSingular : t.admin.storedPlural}
                   </div>
                   {inquiries.map((item) => (
                     <article
                       key={item.id}
-                      className="rounded-lg border border-slate-800 bg-[#050814] p-4"
+                      className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#050814]"
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div className="min-w-0">
-                          <h4 className="font-display text-base font-semibold text-slate-100">
+                          <h4 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                             {item.name}
                           </h4>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-400">
+                          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500 dark:text-slate-400">
                             <a
                               href={`mailto:${item.email}`}
-                              className="font-mono text-cyan-300 hover:underline"
+                              className="font-mono text-cyan-700 hover:underline dark:text-cyan-300"
                             >
                               {item.email}
                             </a>
                             <span aria-hidden="true">·</span>
                             <span className="font-mono tabular-nums">
-                              {new Date(item.createdAt).toLocaleString()}
+                              {new Date(item.createdAt).toLocaleString(lang === 'id' ? 'id-ID' : 'en-US')}
                             </span>
                           </div>
                         </div>
@@ -887,12 +895,12 @@ export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
                           type="button"
                           onClick={() => handleDelete(item.id)}
                           aria-label={`Delete message from ${item.name}`}
-                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-800 text-slate-400 transition-colors hover:border-rose-500/40 hover:text-rose-300 cursor-pointer"
+                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-500 transition-colors hover:border-rose-500/40 hover:text-rose-600 cursor-pointer dark:border-slate-800 dark:text-slate-400 dark:hover:text-rose-300"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
-                      <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-200">
+                      <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-200">
                         {item.message}
                       </p>
                     </article>
