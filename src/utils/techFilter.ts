@@ -45,6 +45,16 @@ const TECH_RELATIONS: Record<string, TechRelation> = {
     credentialIds: [],
     techTerms: ['Python'],
   },
+  Java: {
+    projectIds: [],
+    credentialIds: [],
+    techTerms: ['Java'],
+  },
+  HTML: {
+    projectIds: [],
+    credentialIds: [],
+    techTerms: ['HTML', 'HTML5'],
+  },
   'Kotlin (Jetpack Compose)': {
     projectIds: ['cream-crust'],
     credentialIds: [],
@@ -84,6 +94,11 @@ const TECH_RELATIONS: Record<string, TechRelation> = {
   },
 
   // Delivery & Concepts
+  Docker: {
+    projectIds: [],
+    credentialIds: [],
+    techTerms: ['Docker'],
+  },
   Vercel: {
     projectIds: ['bandulan'],
     credentialIds: [],
@@ -93,6 +108,11 @@ const TECH_RELATIONS: Record<string, TechRelation> = {
     projectIds: [],
     credentialIds: [],
     techTerms: ['Git', 'GitHub'],
+  },
+  'VS Code': {
+    projectIds: [],
+    credentialIds: [],
+    techTerms: ['VS Code', 'Visual Studio Code'],
   },
   'macOS Workflow': {
     projectIds: [],
@@ -149,6 +169,9 @@ const TECH_ALIASES: Record<string, string> = {
   'is analysis': 'Information Systems Analysis',
   databases: 'Database Systems',
   'ui/ux': 'UI/UX Design',
+  html5: 'HTML',
+  vscode: 'VS Code',
+  'visual studio code': 'VS Code',
 };
 
 export function normalizeTechLabel(label: string): string {

@@ -49,6 +49,8 @@ interface Translations {
     summary: string;
     tag: string;
     itemsSuffix: string;
+    convergenceCaption: string;
+    moreToolsLabel: string;
   };
   leadership: {
     title: string;
@@ -319,11 +321,13 @@ const TRANSLATIONS: Record<Language, Translations> = {
       },
     },
     about: {
-      title: 'Capabilities & Stack',
+      title: 'Tech Stack',
       summary:
-        'Focused on calm, structured execution across data modeling, full-stack web delivery, and product systems. Experienced translating stakeholder needs and operational bottlenecks into reliable, shippable interfaces and clear documentation.',
-      tag: 'Data · Engineering · Product · Delivery',
+        'Focused on calm, structured execution across data modeling, full-stack web delivery, and product systems. Click any node to highlight related projects and credentials.',
+      tag: 'Capabilities & Architecture',
       itemsSuffix: 'items',
+      convergenceCaption: 'Tech Stack Convergence',
+      moreToolsLabel: 'Also in active toolkit',
     },
     leadership: {
       title: 'Leadership, Campus & Community',
@@ -648,11 +652,13 @@ const TRANSLATIONS: Record<Language, Translations> = {
       },
     },
     about: {
-      title: 'Keahlian & Teknologi',
+      title: 'Tech Stack',
       summary:
-        'Berfokus pada eksekusi yang tenang dan terstruktur, mulai dari pemodelan data, pengembangan web full-stack, hingga perancangan produk. Berpengalaman menerjemahkan kebutuhan pemangku kepentingan dan kendala operasional menjadi antarmuka siap pakai dengan dokumentasi yang jelas.',
-      tag: 'Data · Rekayasa · Produk · Penerapan',
+        'Berfokus pada eksekusi yang tenang dan terstruktur mulai dari pemodelan data, pengembangan web, hingga sistem produk. Klik ikon teknologi untuk menyorot proyek dan sertifikat terkait.',
+      tag: 'Keahlian & Arsitektur',
       itemsSuffix: 'item',
+      convergenceCaption: 'Konvergensi Tech Stack',
+      moreToolsLabel: 'Perangkat & metode pendukung',
     },
     leadership: {
       title: 'Kepemimpinan, Kampus & Komunitas',

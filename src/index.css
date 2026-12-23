@@ -91,6 +91,20 @@ html.dark .bg-editorial-grid {
   animation: caret-blink 1s step-end infinite;
 }
 
+@keyframes orbit-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-orbit-slow {
+  transform-box: view-box;
+  animation: orbit-rotate 52s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -104,6 +118,12 @@ html.dark .bg-editorial-grid {
   .animate-caret {
     animation: none;
     opacity: 1;
+  }
+  .animate-orbit-slow {
+    animation: none;
+  }
+  .convergence-pulse {
+    display: none;
   }
 }
 
