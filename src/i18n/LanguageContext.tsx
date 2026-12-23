@@ -53,6 +53,38 @@ interface Translations {
   leadership: {
     title: string;
     summary: string;
+    kicker: string;
+    pillarsTitle: string;
+    pillarsSummary: string;
+    pillars: { id: string; title: string; desc: string }[];
+  };
+  showcase: {
+    codeKicker: string;
+    codeTitle: string;
+    copyCode: string;
+    copiedCode: string;
+    tabs: {
+      sql: string;
+      python: string;
+      schema: string;
+    };
+    shellKicker: string;
+    shellTitle: string;
+    replay: string;
+  };
+  contactSection: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    emailLabel: string;
+    copyEmail: string;
+    copied: string;
+    downloadCv: string;
+    openFormTitle: string;
+    openFormSub: string;
+    emailTileSub: string;
+    linkedinTileSub: string;
+    githubTileSub: string;
   };
   projects: {
     title: string;
@@ -85,6 +117,12 @@ interface Translations {
     copied: string;
     downloadCv: string;
     ownerInbox: string;
+    tagline: string;
+    navigateHeading: string;
+    contactHeading: string;
+    rights: string;
+    builtWith: string;
+    navCode: string;
   };
   modals: {
     close: string;
@@ -291,6 +329,81 @@ const TRANSLATIONS: Record<Language, Translations> = {
       title: 'Leadership, Campus & Community',
       summary:
         'Active ownership across faculty operations, incoming student mentorship, community service grants, and field execution.',
+      kicker: 'Execution Principles',
+      pillarsTitle: 'How I work & lead teams',
+      pillarsSummary:
+        'Structured execution comes from clear data models, dependable schedules, and calm coordination across stakeholders.',
+      pillars: [
+        {
+          id: 'analysis',
+          title: 'Data Analysis',
+          desc: 'Turn raw operational records into clean relational queries and readable summaries for decisions.',
+        },
+        {
+          id: 'systems',
+          title: 'Systems Modeling',
+          desc: 'Define clear data boundaries and process flows that stay maintainable as requirements grow.',
+        },
+        {
+          id: 'cpm',
+          title: 'Schedule Planning',
+          desc: 'Sequence deliverables using Critical Path Method (CPM) so milestones stay visible and realistic.',
+        },
+        {
+          id: 'mentorship',
+          title: 'Student Mentorship',
+          desc: 'Guide incoming cohorts through structured onboarding stages with consistent communication.',
+        },
+        {
+          id: 'stakeholders',
+          title: 'Stakeholder Alignment',
+          desc: 'Bridge community, faculty, and technical priorities while communicating trade-offs plainly.',
+        },
+        {
+          id: 'requirements',
+          title: 'Requirement Gathering',
+          desc: 'Translate operational bottlenecks into structured, testable system specifications.',
+        },
+        {
+          id: 'documentation',
+          title: 'Clear Documentation',
+          desc: 'Record schemas, workflows, and handovers cleanly so work stays easy to continue.',
+        },
+        {
+          id: 'decisions',
+          title: 'Structured Decisions',
+          desc: 'Weigh evidence, constraints, and timelines calmly before committing to an implementation path.',
+        },
+      ],
+    },
+    showcase: {
+      codeKicker: 'Under the Hood',
+      codeTitle: 'Systems, in code',
+      copyCode: 'Copy',
+      copiedCode: 'Copied',
+      tabs: {
+        sql: 'SQL Analytics',
+        python: 'Python Stack',
+        schema: 'Data Contract',
+      },
+      shellKicker: 'In the Shell',
+      shellTitle: 'How I think about the stack',
+      replay: 'Replay',
+    },
+    contactSection: {
+      kicker: 'Contact',
+      title: 'Let’s build something that works',
+      subtitle:
+        'Open to internships and entry-level roles in Data Analysis, Business Intelligence, and IT Project / Operations.',
+      emailLabel: 'Email',
+      copyEmail: 'Copy email',
+      copied: 'Copied',
+      downloadCv: 'Download CV',
+      openFormTitle: 'Message Form',
+      openFormSub: 'Send inquiry directly',
+      emailTileSub: 'bayurangga480@gmail.com',
+      linkedinTileSub: '/in/rangga-bayu-r-403ab6392',
+      githubTileSub: '@Rangga110',
     },
     projects: {
       title: 'Selected Projects',
@@ -330,6 +443,13 @@ const TRANSLATIONS: Record<Language, Translations> = {
       copied: 'Copied',
       downloadCv: 'Download CV',
       ownerInbox: 'Owner Inbox',
+      tagline:
+        'Information Systems undergraduate focused on data analytics, structured web systems, and clear operational execution.',
+      navigateHeading: 'Navigate',
+      contactHeading: 'Contact',
+      rights: 'All rights reserved.',
+      builtWith: 'Built with React, TypeScript & Tailwind',
+      navCode: 'Code & Shell',
     },
     modals: {
       close: 'Close',
@@ -538,6 +658,81 @@ const TRANSLATIONS: Record<Language, Translations> = {
       title: 'Kepemimpinan, Kampus & Komunitas',
       summary:
         'Kontribusi aktif dalam operasional fakultas, pendampingan mahasiswa baru, program kreativitas pengabdian masyarakat, serta kegiatan lapangan.',
+      kicker: 'Prinsip Eksekusi',
+      pillarsTitle: 'Cara saya bekerja & memimpin',
+      pillarsSummary:
+        'Eksekusi yang rapi bertumpu pada struktur data yang jelas, jadwal yang terukur, dan koordinasi tenang antar tim.',
+      pillars: [
+        {
+          id: 'analysis',
+          title: 'Analisis Data',
+          desc: 'Mengolah data operasional mentah menjadi kueri relasional bersih dan ringkasan yang siap mendukung keputusan.',
+        },
+        {
+          id: 'systems',
+          title: 'Pemodelan Sistem',
+          desc: 'Menentukan batasan data dan alur proses yang tetap mudah dirawat saat kebutuhan bertambah.',
+        },
+        {
+          id: 'cpm',
+          title: 'Perencanaan Jadwal',
+          desc: 'Menyusun urutan kerja dengan metode jalur kritis (CPM) agar target waktu tetap realistis dan terpantau.',
+        },
+        {
+          id: 'mentorship',
+          title: 'Pendampingan Tim',
+          desc: 'Membimbing mahasiswa baru melewati tahapan orientasi secara terstruktur dan komunikatif.',
+        },
+        {
+          id: 'stakeholders',
+          title: 'Penyelarasan Kebutuhan',
+          desc: 'Menghubungkan kepentingan mitra, fakultas, dan tim teknis dengan penjelasan prioritas yang jelas.',
+        },
+        {
+          id: 'requirements',
+          title: 'Pengumpulan Kebutuhan',
+          desc: 'Menerjemahkan kendala operasional menjadi spesifikasi sistem yang terukur dan siap diuji.',
+        },
+        {
+          id: 'documentation',
+          title: 'Dokumentasi Jelas',
+          desc: 'Mencatat skema data, alur kerja, dan serah terima dengan rapi agar pekerjaan mudah dilanjutkan.',
+        },
+        {
+          id: 'decisions',
+          title: 'Keputusan Terstruktur',
+          desc: 'Menimbang data, batasan, dan tenggat waktu secara tenang sebelum menentukan solusi teknis.',
+        },
+      ],
+    },
+    showcase: {
+      codeKicker: 'Di Balik Sistem',
+      codeTitle: 'Sistem, dalam kode',
+      copyCode: 'Salin',
+      copiedCode: 'Tersalin',
+      tabs: {
+        sql: 'Analitik SQL',
+        python: 'Stack Python',
+        schema: 'Kontrak Data',
+      },
+      shellKicker: 'Di Terminal',
+      shellTitle: 'Cara saya memandang perangkat kerja',
+      replay: 'Putar ulang',
+    },
+    contactSection: {
+      kicker: 'Kontak',
+      title: 'Mari bangun solusi yang berdampak',
+      subtitle:
+        'Terbuka untuk kesempatan magang dan posisi entry-level di bidang Analisis Data, Business Intelligence, serta Manajemen Proyek dan Operasional TI.',
+      emailLabel: 'Email',
+      copyEmail: 'Salin email',
+      copied: 'Tersalin',
+      downloadCv: 'Unduh CV',
+      openFormTitle: 'Formulir Pesan',
+      openFormSub: 'Kirim pesan langsung',
+      emailTileSub: 'bayurangga480@gmail.com',
+      linkedinTileSub: '/in/rangga-bayu-r-403ab6392',
+      githubTileSub: '@Rangga110',
     },
     projects: {
       title: 'Proyek Terpilih',
@@ -577,6 +772,13 @@ const TRANSLATIONS: Record<Language, Translations> = {
       copied: 'Disalin',
       downloadCv: 'Unduh CV',
       ownerInbox: 'Kotak Masuk',
+      tagline:
+        'Mahasiswa S1 Sistem Informasi yang berfokus pada analisis data, sistem web terstruktur, dan eksekusi operasional yang rapi.',
+      navigateHeading: 'Navigasi',
+      contactHeading: 'Kontak',
+      rights: 'Seluruh hak cipta dilindungi.',
+      builtWith: 'Dibangun dengan React, TypeScript & Tailwind',
+      navCode: 'Kode & Terminal',
     },
     modals: {
       close: 'Tutup',

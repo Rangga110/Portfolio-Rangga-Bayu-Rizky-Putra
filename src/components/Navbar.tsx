@@ -69,7 +69,7 @@ export function Navbar({ onOpenContact, onOpenSearch, onOpenResume }: NavbarProp
           href="#top"
           aria-label={PROFILE.name}
           title={PROFILE.name}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300/90 bg-white/90 font-display text-sm font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 shadow-xs transition-colors hover:border-blue-500/60 hover:text-blue-600 dark:border-slate-700/80 dark:bg-[#0b1122]/85 dark:text-slate-50 dark:shadow-none dark:hover:border-blue-400/60 dark:hover:text-blue-300 sm:h-10 sm:w-10 sm:text-base"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300/90 bg-white/90 font-display text-[17px] leading-none font-bold tracking-[-0.03em] [font-optical-sizing:none] [font-variation-settings:'opsz'_76] text-slate-900 whitespace-nowrap shrink-0 shadow-xs transition-colors hover:border-blue-500/60 hover:text-blue-600 dark:border-slate-700/80 dark:bg-[#0b1122]/85 dark:text-slate-50 dark:shadow-none dark:hover:border-blue-400/60 dark:hover:text-blue-300 sm:h-10 sm:w-10 sm:text-[19px]"
         >
           RB
         </a>

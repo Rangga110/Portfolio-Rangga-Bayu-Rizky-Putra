@@ -1,6 +1,7 @@
 import { PointerEvent, useEffect, useRef, useState } from 'react';
 import {
   motion,
+  useInView,
   useMotionTemplate,
   useMotionValue,
   useSpring,
@@ -98,6 +99,80 @@ function TypedRoleText({ items }: { items: string[] }) {
         className="animate-caret ml-1 inline-block h-[1.05em] w-[2px] rounded-full bg-indigo-400 align-middle"
       />
     </span>
+  );
+}
+
+const DIGIT_REEL = Array.from({ length: 20 }, (_, i) => i % 10);
+
+function AnimatedStatNumber({
+  value,
+  delay = 0,
+  className = '',
+  active,
+  replayKey,
+}: {
+  value: number;
+  delay?: number;
+  className?: string;
+  active: boolean;
+  replayKey: number;
+}) {
+  const reduced = useReducedMotionPref();
+
+  if (reduced) {
+    return (
+      <div className={`font-mono text-lg font-semibold tabular-nums sm:text-xl ${className}`}>
+        {value}
+      </div>
+    );
+  }
+
+  const digits = String(value)
+    .split('')
+    .map((ch) => Number(ch));
+
+  return (
+    <div
+      className={`inline-flex h-[1.35em] items-center overflow-hidden font-mono text-lg font-semibold tabular-nums leading-none [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)] sm:text-xl ${className}`}
+      aria-label={String(value)}
+    >
+      {digits.map((digit, idx) => {
+        const isTrailingZero = digits.length > 1 && idx === digits.length - 1 && digit === 0;
+        const targetIndex = isTrailingZero ? 10 : digit;
+        const digitDuration = isTrailingZero
+          ? 1.55
+          : 0.95 + Math.min(targetIndex, 9) * 0.065;
+        const digitDelay = delay / 1000 + idx * 0.09;
+
+        return (
+          <span
+            key={`${replayKey}-${idx}`}
+            aria-hidden="true"
+            className="relative inline-block h-[1.35em] w-[1.05ch] overflow-hidden"
+          >
+            <motion.span
+              initial={{ y: '0%' }}
+              animate={{ y: active ? `-${targetIndex * 5}%` : '0%' }}
+              transition={{
+                duration: digitDuration,
+                delay: digitDelay,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className="flex flex-col will-change-transform"
+            >
+              {DIGIT_REEL.map((n, reelIdx) => (
+                <span
+                  key={reelIdx}
+                  className="flex h-[1.35em] shrink-0 items-center justify-center leading-none"
+                >
+                  {n}
+                </span>
+              ))}
+            </motion.span>
+          </span>
+        );
+      })}
+    </div>
   );
 }
 
@@ -281,6 +356,14 @@ export function Hero({
   const [imgError, setImgError] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showScrollCue, setShowScrollCue] = useState(true);
+  const statsRef = useRef<HTMLDivElement>(null);
+  const statsInView = useInView(statsRef, { once: true, amount: 0.25 });
+  const [statsReplayKey, setStatsReplayKey] = useState(0);
+
+  const selectedWorksCount = PROJECTS.length;
+  const liveDeploymentsCount = PROJECTS.filter((p) => Boolean(p.liveUrl)).length;
+  const verifiedRecordsCount = CERTIFICATIONS.length + AWARDS.length;
+  const activeRolesCount = LEADERSHIP_ITEMS.length;
 
   useEffect(() => {
     const onScroll = () => {
@@ -507,35 +590,60 @@ export function Hero({
 
           {/* Portfolio Summary Counts (strictly derived from verified records) */}
           <motion.div
+            ref={statsRef}
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.35, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white/85 p-4 shadow-sm shadow-slate-900/[0.04] backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0b1122]/80 dark:shadow-none sm:p-6 md:col-span-2 lg:col-span-3"
           >
-            <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+            <div
+              onClick={() => setStatsReplayKey((prev) => prev + 1)}
+              className="grid cursor-pointer grid-cols-2 gap-x-4 gap-y-3 select-none"
+              title={
+                lang === 'id'
+                  ? 'Klik untuk putar ulang animasi angka'
+                  : 'Click to replay counter animation'
+              }
+            >
               <div>
-                <div className="font-mono text-lg font-semibold text-slate-900 tabular-nums dark:text-slate-50 sm:text-xl">
-                  {PROJECTS.length}
-                </div>
+                <AnimatedStatNumber
+                  value={selectedWorksCount}
+                  delay={60}
+                  active={statsInView}
+                  replayKey={statsReplayKey}
+                  className="text-slate-900 dark:text-slate-50"
+                />
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">{t.hero.selectedWorks}</div>
               </div>
               <div>
-                <div className="font-mono text-lg font-semibold text-emerald-600 tabular-nums dark:text-emerald-400 sm:text-xl">
-                  {PROJECTS.filter((p) => Boolean(p.liveUrl)).length}
-                </div>
+                <AnimatedStatNumber
+                  value={liveDeploymentsCount}
+                  delay={260}
+                  active={statsInView}
+                  replayKey={statsReplayKey}
+                  className="text-emerald-600 dark:text-emerald-400"
+                />
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">{t.hero.liveDeployments}</div>
               </div>
               <div>
-                <div className="font-mono text-lg font-semibold text-blue-600 tabular-nums dark:text-blue-400 sm:text-xl">
-                  {CERTIFICATIONS.length + AWARDS.length}
-                </div>
+                <AnimatedStatNumber
+                  value={verifiedRecordsCount}
+                  delay={180}
+                  active={statsInView}
+                  replayKey={statsReplayKey}
+                  className="text-blue-600 dark:text-blue-400"
+                />
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">{t.hero.verifiedRecords}</div>
               </div>
               <div>
-                <div className="font-mono text-lg font-semibold text-indigo-600 tabular-nums dark:text-indigo-300 sm:text-xl">
-                  {LEADERSHIP_ITEMS.length}
-                </div>
+                <AnimatedStatNumber
+                  value={activeRolesCount}
+                  delay={340}
+                  active={statsInView}
+                  replayKey={statsReplayKey}
+                  className="text-indigo-600 dark:text-indigo-300"
+                />
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">{t.hero.activeRoles}</div>
               </div>
             </div>

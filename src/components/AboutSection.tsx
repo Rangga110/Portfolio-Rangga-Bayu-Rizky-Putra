@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { Cloud, Code2, Database, Layers } from 'lucide-react';
 import { SKILL_GROUPS } from '../data/portfolio';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getLocalizedSkillGroup } from '../i18n/content';
@@ -9,39 +10,57 @@ interface AboutSectionProps {
   onSelectTech: (tech: string) => void;
 }
 
+const GROUP_ICONS: Record<string, typeof Database> = {
+  data: Database,
+  engineering: Code2,
+  product: Layers,
+  cloud: Cloud,
+};
+
+const CORE_SKILLS = new Set([
+  'PostgreSQL',
+  'MySQL',
+  'TypeScript',
+  'Python',
+  'Data Analysis & BI Fundamentals',
+  'Figma (html.to.design)',
+  'Critical Path Method (CPM)',
+  'Vercel',
+  'Git / GitHub',
+]);
+
 export function AboutSection({ selectedTech, onSelectTech }: AboutSectionProps) {
   const { lang, t } = useLanguage();
   const normalizedSelected = selectedTech ? normalizeTechLabel(selectedTech) : null;
 
   return (
-    <section id="about" className="border-b border-slate-200/80 bg-transparent py-12 dark:border-slate-800/50 sm:py-16 lg:py-20">
+    <section
+      id="about"
+      className="border-b border-slate-200/80 bg-transparent py-14 dark:border-slate-800/50 sm:py-18 lg:py-22"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <div className="flex flex-col justify-between gap-3 sm:gap-4 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <h2 className="font-display text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 sm:text-3xl lg:text-4xl">
+            <p className="font-mono text-xs font-medium tracking-wider text-blue-600 uppercase dark:text-blue-400">
+              {t.about.tag}
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 sm:text-3xl lg:text-4xl">
               {t.about.title}
             </h2>
             <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:mt-3 sm:text-base">
               {t.about.summary}
             </p>
           </div>
-          <div className="flex flex-col items-start gap-1 lg:items-end">
-            <span className="font-mono text-[11px] text-slate-500 sm:text-xs sm:whitespace-nowrap shrink-0">
-              {t.about.tag}
-            </span>
-            <span className="text-[11px] text-blue-600 dark:text-blue-400 sm:text-xs">
-              {t.techFilter.clickHint}
-            </span>
-          </div>
+          <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400 sm:text-xs sm:whitespace-nowrap shrink-0">
+            {t.techFilter.clickHint}
+          </span>
         </div>
 
-        {/* 4-card bento capability matrix */}
-        <div className="mt-7 grid grid-cols-1 gap-3 sm:mt-10 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+        {/* 2-column Skills Matrix matching the clean divider + interactive chip layout */}
+        <div className="mt-9 grid grid-cols-1 gap-x-10 gap-y-8 sm:mt-12 md:grid-cols-2 lg:gap-x-14 lg:gap-y-10">
           {SKILL_GROUPS.map((rawGroup, idx) => {
             const group = getLocalizedSkillGroup(rawGroup, lang);
-            const groupContainsSelected =
-              normalizedSelected !== null &&
-              group.skills.some((skill) => normalizeTechLabel(skill) === normalizedSelected);
+            const Icon = GROUP_ICONS[group.id] || Layers;
 
             return (
               <motion.div
@@ -51,35 +70,38 @@ export function AboutSection({ selectedTech, onSelectTech }: AboutSectionProps) 
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{
                   duration: 0.3,
-                  delay: idx * 0.04,
+                  delay: idx * 0.05,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className={`flex flex-col justify-between rounded-2xl border p-4 backdrop-blur-md transition-all duration-200 sm:p-6 ${
-                  groupContainsSelected
-                    ? 'border-blue-500 bg-white/95 shadow-md shadow-blue-600/10 ring-1 ring-blue-500/25 dark:border-blue-400 dark:bg-[#0d152a]/90 dark:shadow-blue-950/30 dark:ring-blue-400/25'
-                    : 'border-slate-200/90 bg-white/85 shadow-sm shadow-slate-900/[0.04] hover:border-blue-500/45 dark:border-slate-800/80 dark:bg-[#0b1122]/80 dark:shadow-none dark:hover:border-blue-500/40'
-                }`}
+                className="flex flex-col"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] text-blue-600 tabular-nums dark:text-blue-400 sm:text-xs">
-                      0{idx + 1}
-                    </span>
-                    <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-                      {group.skills.length} {t.about.itemsSuffix}
-                    </span>
-                  </div>
-                  <h3 className="mt-2.5 font-display text-base font-semibold text-slate-900 dark:text-slate-100 sm:mt-3 sm:text-lg">
+                {/* Category header with icon + horizontal hairline rule */}
+                <div className="flex items-center gap-3">
+                  <Icon
+                    className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400"
+                    aria-hidden="true"
+                  />
+                  <h3 className="font-mono text-xs font-medium tracking-wider text-slate-800 uppercase whitespace-nowrap shrink-0 dark:text-slate-200 sm:text-[13px]">
                     {group.title}
                   </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400 sm:mt-2">
-                    {group.description}
-                  </p>
+                  <div
+                    aria-hidden="true"
+                    className="h-px flex-1 bg-slate-200 dark:bg-slate-800/90"
+                  />
+                  <span className="font-mono text-[11px] text-slate-400 tabular-nums shrink-0 dark:text-slate-500">
+                    {group.skills.length}
+                  </span>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-1.5 border-t border-slate-200 pt-3.5 dark:border-slate-800 sm:mt-5 sm:pt-4">
+                <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400 sm:text-[13px]">
+                  {group.description}
+                </p>
+
+                {/* Interactive technology chips */}
+                <div className="mt-4 flex flex-wrap gap-2">
                   {group.skills.map((skill) => {
                     const isSelected = normalizedSelected === normalizeTechLabel(skill);
+                    const isCore = CORE_SKILLS.has(skill);
                     const counts = getTechMatchCounts(skill);
                     const hasMatches = counts.total > 0;
 
@@ -94,21 +116,31 @@ export function AboutSection({ selectedTech, onSelectTech }: AboutSectionProps) 
                             ? `${skill} — ${counts.projects} ${t.techFilter.projectsLabel}, ${counts.credentials} ${t.techFilter.credentialsLabel}`
                             : skill
                         }
-                        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-left font-mono text-[10.5px] leading-snug transition-all duration-150 cursor-pointer sm:text-[11px] ${
+                        className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg border px-3.5 py-2 font-mono text-xs leading-none transition-all duration-150 cursor-pointer sm:text-[13px] ${
                           isSelected
-                            ? 'border-[#2563EB] bg-[#2563EB] text-white shadow-sm shadow-blue-600/25 dark:border-blue-400 dark:bg-blue-500'
-                            : hasMatches
-                              ? 'border-slate-200 bg-slate-50 text-slate-800 hover:border-blue-500/60 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-blue-400/60 dark:hover:bg-blue-500/15 dark:hover:text-blue-200'
-                              : 'border-slate-200/75 bg-transparent text-slate-500 hover:border-slate-400 hover:text-slate-800 dark:border-slate-800/80 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-200'
+                            ? 'border-[#2563EB] bg-[#2563EB] text-white shadow-sm shadow-blue-600/30 dark:border-blue-400 dark:bg-blue-500'
+                            : isCore
+                              ? 'border-blue-300/90 bg-blue-50/70 text-blue-700 hover:border-blue-500 hover:bg-blue-100/80 dark:border-blue-500/40 dark:bg-[#0d1630]/80 dark:text-blue-400 dark:hover:border-blue-400 dark:hover:bg-blue-500/15 dark:hover:text-blue-300'
+                              : 'border-slate-200/90 bg-white/85 text-slate-700 hover:border-slate-400 hover:text-slate-950 dark:border-slate-700/80 dark:bg-[#0b1122]/85 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-white'
                         }`}
                       >
-                        <span>{skill}</span>
+                        {(isCore || isSelected) && (
+                          <span
+                            aria-hidden="true"
+                            className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                              isSelected ? 'bg-white' : 'bg-blue-600 dark:bg-blue-400'
+                            }`}
+                          />
+                        )}
+                        <span className="whitespace-nowrap">{skill}</span>
                         {hasMatches && (
                           <span
-                            className={`rounded px-1 text-[9.5px] tabular-nums ${
+                            className={`rounded px-1 py-0.5 text-[10px] tabular-nums ${
                               isSelected
                                 ? 'bg-white/20 text-white'
-                                : 'bg-blue-100/80 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300'
+                                : isCore
+                                  ? 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300'
+                                  : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
                             }`}
                           >
                             {counts.total}

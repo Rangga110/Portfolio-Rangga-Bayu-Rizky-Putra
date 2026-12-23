@@ -10,7 +10,9 @@ import { Hero } from './components/Hero';
 import { AboutSection } from './components/AboutSection';
 import { EducationLeadership } from './components/EducationLeadership';
 import { ProjectsSection } from './components/ProjectsSection';
+import { SystemsShowcaseSection } from './components/SystemsShowcaseSection';
 import { CredentialsSection } from './components/CredentialsSection';
+import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import {
   AdminInboxModal,
@@ -120,10 +122,15 @@ export default function App() {
                 onSelectTech={handleSelectTech}
                 onClearTech={() => setSelectedTech(null)}
               />
+              <SystemsShowcaseSection />
               <CredentialsSection
                 onSelectCredential={setSelectedCredential}
                 selectedTech={selectedTech}
                 onClearTech={() => setSelectedTech(null)}
+              />
+              <ContactSection
+                onOpenContact={() => setContactOpen(true)}
+                onOpenResume={() => setResumeOpen(true)}
               />
             </main>
 
