@@ -48,6 +48,8 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const contactRateMap = new Map<string, RateEntry>();
 const loginRateMap = new Map<string, RateEntry>();
+const revokedTokens = new Map<string, number>(); // token SHA-256 digest -> expiry timestamp
+const STRONG_PASS_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{12,128}$/;
 
 function resolveInDataDir(filename: string): string {
   const safeBase = path.basename(filename);
@@ -151,7 +153,23 @@ function createSessionToken(): { token: string; expiresAt: number } {
   return { token: `${payload}.${sig}`, expiresAt };
 }
 
+function digestToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+function revokeSessionToken(token: string): void {
+  const now = Date.now();
+  if (revokedTokens.size > 500) {
+    for (const [k, exp] of revokedTokens.entries()) {
+      if (exp <= now) revokedTokens.delete(k);
+    }
+  }
+  revokedTokens.set(digestToken(token), now + TOKEN_TTL_MS);
+}
+
 function verifySessionToken(token: string): boolean {
+  if (revokedTokens.has(digestToken(token))) return false;
+
   const parts = token.split('.');
   if (parts.length !== 2) return false;
   const [payload, providedSig] = parts;
@@ -229,11 +247,14 @@ async function sendResendEmail(inquiry: InquiryRecord): Promise<boolean> {
   const rawFrom = stripWrappingQuotes(process.env.RESEND_FROM_EMAIL || '');
   const fromAddr = isValidFromAddress(rawFrom) ? rawFrom : 'onboarding@resend.dev';
 
+  const safeName = inquiry.name.replace(/[\r\n]+/g, ' ').trim();
+  const safeEmail = inquiry.email.replace(/[\r\n]+/g, '').trim();
+
   const payload = {
     to: receiver,
-    replyTo: inquiry.email,
-    subject: `[Portfolio] Pesan baru dari ${inquiry.name}`,
-    text: `Nama: ${inquiry.name}\nEmail: ${inquiry.email}\nWaktu: ${inquiry.createdAt}\n\nPesan:\n${inquiry.message}`,
+    replyTo: safeEmail,
+    subject: `[Portfolio] Pesan baru dari ${safeName}`,
+    text: `Nama: ${safeName}\nEmail: ${safeEmail}\nWaktu: ${inquiry.createdAt}\n\nPesan:\n${inquiry.message}`,
   };
 
   try {
@@ -260,11 +281,31 @@ async function createServer() {
   app.disable('x-powered-by');
   app.use(express.json({ limit: '32kb' }));
 
-  // Lightweight security headers
-  app.use((_req, res, next) => {
+  // Hardened HTTP security headers (iframe-compatible for preview environments)
+  app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    res.setHeader(
+      'Permissions-Policy',
+      'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
+    );
+    if (IS_PROD) {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+      res.setHeader(
+        'Content-Security-Policy',
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+      );
+    }
+    if (req.path.startsWith('/api/')) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+      res.setHeader('X-Robots-Tag', 'noindex, noarchive');
+    }
+    if (req.path.startsWith('/assets/certificates/')) {
+      res.setHeader('X-Robots-Tag', 'noindex, noimageindex, noarchive');
+      res.setHeader('Content-Disposition', 'inline');
+      res.setHeader('Cache-Control', 'private, max-age=86400');
+    }
     next();
   });
 
@@ -277,19 +318,17 @@ async function createServer() {
     });
   });
 
-  // Public portfolio summary metadata
+  // Public portfolio summary metadata (no internal IDs or sensitive details)
   app.get('/api/portfolio', (_req, res) => {
     res.json({
       owner: 'Rangga Bayu Rizky Putra',
       institution: 'Universitas Merdeka Malang (UNMER Malang)',
-      nim: '24083000132',
       location: 'Malang, East Java, Indonesia',
       availability: 'Open to Internships & Entry-Level Roles',
-      emailConfigured: Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_RECEIVER_EMAIL),
     });
   });
 
-  // Contact form submission (validated, rate-limited, persisted safely + optional email alert)
+  // Contact form submission (validated, rate-limited, honeypot-protected, persisted safely)
   app.post('/api/contact', async (req, res) => {
     const ip = getClientIp(req);
     if (!checkRateLimit(contactRateMap, ip, 5, 15 * 60 * 1000)) {
@@ -299,7 +338,21 @@ async function createServer() {
       return;
     }
 
-    const body = (req.body || {}) as Record<string, unknown>;
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+
+    // Silent anti-bot honeypot & instant-submit check
+    const honeypot = typeof body.website === 'string' ? body.website.trim() : '';
+    const elapsedMs = typeof body.elapsedMs === 'number' ? body.elapsedMs : null;
+    if (honeypot.length > 0 || (elapsedMs !== null && elapsedMs < 1500)) {
+      res.status(201).json({
+        ok: true,
+        id: crypto.randomUUID(),
+        createdAt: new Date().toISOString(),
+        emailDelivered: false,
+      });
+      return;
+    }
+
     const name = sanitizeText(body.name);
     const email = sanitizeText(body.email).toLowerCase();
     const message = sanitizeText(body.message, true);
@@ -351,17 +404,26 @@ async function createServer() {
   app.get('/api/admin/status', async (_req, res) => {
     const envOverride = getEnvAdminPasscode().length >= 6;
     const configured = await isAdminConfigured();
+    const allowSetupInProd = process.env.ALLOW_RUNTIME_ADMIN_SETUP === 'true';
     res.json({
       configured,
-      needsSetup: !configured,
+      needsSetup: !configured && (!IS_PROD || allowSetupInProd),
+      setupLocked: !configured && IS_PROD && !allowSetupInProd,
       managedByEnv: envOverride,
     });
   });
 
-  // First-run password claim (only allowed when ADMIN_PASSCODE env is unset and no hash saved yet)
+  // First-run password claim (locked in production unless explicitly enabled via env)
   app.post('/api/admin/setup', async (req, res) => {
     if (getEnvAdminPasscode().length >= 6) {
       res.status(409).json({ error: 'Admin password is managed by server environment.' });
+      return;
+    }
+
+    if (IS_PROD && process.env.ALLOW_RUNTIME_ADMIN_SETUP !== 'true') {
+      res.status(403).json({
+        error: 'First-run setup is disabled in production. Set ADMIN_PASSCODE in server environment variables.',
+      });
       return;
     }
 
@@ -371,10 +433,12 @@ async function createServer() {
       return;
     }
 
-    const body = (req.body || {}) as Record<string, unknown>;
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
     const password = typeof body.password === 'string' ? body.password.trim() : '';
-    if (password.length < 8 || password.length > 128) {
-      res.status(400).json({ error: 'Password must be between 8 and 128 characters.' });
+    if (!STRONG_PASS_REGEX.test(password)) {
+      res.status(400).json({
+        error: 'Password must be 12–128 characters and include at least one letter and one number.',
+      });
       return;
     }
 
@@ -403,23 +467,28 @@ async function createServer() {
     }
   });
 
-  // Owner sign-in
+  // Owner sign-in with per-IP and global brute-force protection
   app.post('/api/admin/login', async (req, res) => {
     const ip = getClientIp(req);
-    if (!checkRateLimit(loginRateMap, ip, 8, 15 * 60 * 1000)) {
+    if (
+      !checkRateLimit(loginRateMap, `ip:${ip}`, 5, 15 * 60 * 1000) ||
+      !checkRateLimit(loginRateMap, 'global:login', 30, 15 * 60 * 1000)
+    ) {
       res.status(429).json({ error: 'Too many login attempts. Please wait 15 minutes.' });
       return;
     }
 
     const configured = await isAdminConfigured();
     if (!configured) {
-      res.status(400).json({ error: 'Owner password has not been set up yet.' });
+      res.status(403).json({
+        error: 'Owner password is not configured. Set ADMIN_PASSCODE in server environment variables.',
+      });
       return;
     }
 
-    const body = (req.body || {}) as Record<string, unknown>;
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
     const password = typeof body.password === 'string' ? body.password.trim() : '';
-    if (!password) {
+    if (!password || password.length > 128) {
       res.status(400).json({ error: 'Password is required.' });
       return;
     }
@@ -432,6 +501,14 @@ async function createServer() {
 
     const session = createSessionToken();
     res.json({ ok: true, token: session.token, expiresAt: session.expiresAt });
+  });
+
+  // Server-side logout (immediately revokes the bearer token until expiration)
+  app.post('/api/admin/logout', requireAdminAuth, (req, res) => {
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.slice(7).trim();
+    if (token) revokeSessionToken(token);
+    res.json({ ok: true });
   });
 
   // Protected: list inquiries
@@ -470,6 +547,20 @@ async function createServer() {
   // Unknown API routes return JSON 404
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
+  // Safe error handler for malformed JSON bodies (never leak stack traces)
+  app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (
+      err &&
+      typeof err === 'object' &&
+      'type' in err &&
+      (err as { type?: string }).type === 'entity.parse.failed'
+    ) {
+      res.status(400).json({ error: 'Invalid JSON request payload.' });
+      return;
+    }
+    next(err);
   });
 
   if (!IS_PROD) {

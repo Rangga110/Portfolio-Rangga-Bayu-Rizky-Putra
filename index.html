@@ -22,25 +22,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <script>
-      (function () {
-        try {
-          var saved = window.localStorage.getItem('rb-portfolio-theme');
-          var hour = new Date().getHours();
-          var resolved =
-            saved === 'dark' || saved === 'light'
-              ? saved
-              : hour >= 6 && hour < 18
-                ? 'light'
-                : 'dark';
-          var root = document.documentElement;
-          root.classList.toggle('dark', resolved === 'dark');
-          root.style.colorScheme = resolved;
-          var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', resolved === 'dark' ? '#050814' : '#f6f8fc');
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body class="bg-[#f6f8fc] text-slate-900 antialiased transition-colors duration-300 selection:bg-blue-500/20 selection:text-blue-900 dark:bg-[#050814] dark:text-slate-100 dark:selection:bg-blue-500/30 dark:selection:text-blue-100">
     <div id="root"></div>

@@ -76,6 +76,8 @@ interface Translations {
     notePrefix: string;
     pubRefTitle: string;
     pubRefNotPersonal: string;
+    viewAccreditation: string;
+    watermarkNote: string;
     scanPlaceholder: string;
   };
   footer: {
@@ -98,6 +100,8 @@ interface Translations {
     docNumber: string;
     copyCode: string;
     copied: string;
+    openOriginal: string;
+    openOriginalPdf: string;
     contactTitle: string;
     contactIntro: string;
     copy: string;
@@ -126,6 +130,8 @@ interface Translations {
     signInTitle: string;
     setupDesc: string;
     signInDesc: string;
+    setupLockedTitle: string;
+    setupLockedDesc: string;
     passwordLabel: string;
     setupPlaceholder: string;
     signInPlaceholder: string;
@@ -315,6 +321,8 @@ const TRANSLATIONS: Record<Language, Translations> = {
       notePrefix: 'Note',
       pubRefTitle: 'Publication / Accreditation Reference',
       pubRefNotPersonal: 'Not a Personal Certificate',
+      viewAccreditation: 'View Decree',
+      watermarkNote: 'Watermarked preview for screening only. Unwatermarked originals can be shared directly upon request.',
       scanPlaceholder: 'Original certificate scan can be shared directly upon request during screening.',
     },
     footer: {
@@ -337,6 +345,8 @@ const TRANSLATIONS: Record<Language, Translations> = {
       docNumber: 'Document / Certificate Number',
       copyCode: 'Copy Code',
       copied: 'Copied',
+      openOriginal: 'Open Full Image',
+      openOriginalPdf: 'Open Original PDF',
       contactTitle: 'Get in Touch',
       contactIntro:
         'Open to internships and entry-level opportunities in Data Analytics, Business Intelligence, and IT Project / Operations.',
@@ -365,10 +375,13 @@ const TRANSLATIONS: Record<Language, Translations> = {
       setupTitle: 'Set Owner Password',
       signInTitle: 'Owner Sign In',
       setupDesc:
-        'First-run setup: create a private password (at least 8 characters) to lock and access messages submitted via the portfolio Contact form. You can also configure ADMIN_PASSCODE in your server environment.',
+        'Development setup: create a strong password (at least 12 characters with letters and numbers). Before deploying publicly, set ADMIN_PASSCODE in your server environment secrets.',
       signInDesc: 'Enter your owner password to view inquiries saved on the server.',
+      setupLockedTitle: 'Setup Locked in Production',
+      setupLockedDesc:
+        'For security, browser-based password setup is disabled in production. Set ADMIN_PASSCODE in your hosting environment variables to unlock Owner Inbox.',
       passwordLabel: 'Password',
-      setupPlaceholder: 'Choose at least 8 characters',
+      setupPlaceholder: 'At least 12 chars (letters + numbers)',
       signInPlaceholder: 'Enter password',
       saving: 'Saving...',
       signingIn: 'Signing In...',
@@ -555,6 +568,8 @@ const TRANSLATIONS: Record<Language, Translations> = {
       notePrefix: 'Catatan',
       pubRefTitle: 'Referensi Publikasi / Akreditasi',
       pubRefNotPersonal: 'Bukan Sertifikat Pribadi',
+      viewAccreditation: 'Lihat Sertifikat',
+      watermarkNote: 'Pratinjau ber-watermark untuk keperluan peninjauan. Dokumen asli tanpa watermark dapat diminta langsung saat proses seleksi.',
       scanPlaceholder: 'Pindaian asli sertifikat tersedia dan dapat dikirimkan saat proses seleksi berlangsung.',
     },
     footer: {
@@ -577,6 +592,8 @@ const TRANSLATIONS: Record<Language, Translations> = {
       docNumber: 'Nomor Dokumen / Sertifikat',
       copyCode: 'Salin Nomor',
       copied: 'Tersalin',
+      openOriginal: 'Buka Gambar Penuh',
+      openOriginalPdf: 'Buka PDF Asli',
       contactTitle: 'Hubungi Saya',
       contactIntro:
         'Terbuka untuk kesempatan magang maupun posisi entry-level di bidang Analisis Data, Business Intelligence, serta Manajemen Proyek dan Operasional TI.',
@@ -605,10 +622,13 @@ const TRANSLATIONS: Record<Language, Translations> = {
       setupTitle: 'Buat Kata Sandi Pemilik',
       signInTitle: 'Masuk Pemilik',
       setupDesc:
-        'Pengaturan awal: buat kata sandi pribadi (minimal 8 karakter) untuk mengamankan dan membaca pesan dari formulir kontak portofolio. Anda juga dapat mengatur ADMIN_PASSCODE pada konfigurasi server.',
+        'Pengaturan awal (mode pengembangan): buat kata sandi kuat (minimal 12 karakter kombinasi huruf dan angka). Sebelum dipublikasikan, wajib atur ADMIN_PASSCODE pada pengaturan Secrets server.',
       signInDesc: 'Masukkan kata sandi pemilik untuk melihat pesan yang tersimpan di server.',
+      setupLockedTitle: 'Pengaturan Dikunci di Produksi',
+      setupLockedDesc:
+        'Demi keamanan, pembuatan kata sandi dari browser dinonaktifkan di produksi. Atur ADMIN_PASSCODE pada environment variables hosting untuk membuka Kotak Masuk.',
       passwordLabel: 'Kata Sandi',
-      setupPlaceholder: 'Minimal 8 karakter',
+      setupPlaceholder: 'Minimal 12 karakter (huruf + angka)',
       signInPlaceholder: 'Masukkan kata sandi',
       saving: 'Menyimpan...',
       signingIn: 'Memproses...',

@@ -352,7 +352,7 @@ const CREDENTIAL_LOCALIZED: Record<
       year: 'Sept 2025',
       categoryLabel: 'Committee Recognition',
       summary:
-        'Recognized for committee leadership and mentorship guiding incoming Faculty of Information Technology cohorts through PKKMB 2025/2026.',
+        'Recognized for committee leadership and mentorship guiding incoming Faculty of Information Technology cohorts through PKKMB 2025/2026 (Sept 2–3, 2025).',
     },
     'award-3cc-bplan': {
       title: 'Business Plan Participant — 3CC (Collaboration, Creativity, Competition)',
@@ -368,7 +368,7 @@ const CREDENTIAL_LOCALIZED: Record<
       year: 'May 2026',
       categoryLabel: 'Appreciation',
       summary:
-        'Awarded a Certificate of Appreciation for participation and sportsmanship representing the basketball category at Rector Cup 2026.',
+        'Awarded a Certificate of Appreciation for participation and sportsmanship representing the basketball category at Rector Cup 2026 (May 2–16, 2026).',
     },
   },
   id: {
@@ -403,7 +403,7 @@ const CREDENTIAL_LOCALIZED: Record<
       year: 'Sept 2025',
       categoryLabel: 'Penghargaan Panitia',
       summary:
-        'Diakui atas peran aktif dan pendampingan dalam memandu mahasiswa baru Fakultas Teknologi Informasi selama kegiatan PKKMB 2025/2026.',
+        'Diakui atas peran aktif dan pendampingan dalam memandu mahasiswa baru Fakultas Teknologi Informasi selama kegiatan PKKMB 2025/2026 (2–3 September 2025).',
     },
     'award-3cc-bplan': {
       title: 'Peserta Kompetisi Business Plan — 3CC (Collaboration, Creativity, Competition)',
@@ -419,7 +419,7 @@ const CREDENTIAL_LOCALIZED: Record<
       year: 'Mei 2026',
       categoryLabel: 'Apresiasi',
       summary:
-        'Menerima sertifikat apresiasi atas partisipasi dan sportivitas dalam mewakili kategori cabang olahraga bola basket pada ajang Rector Cup 2026.',
+        'Menerima sertifikat apresiasi atas partisipasi dan sportivitas dalam mewakili kategori cabang olahraga bola basket pada ajang Rector Cup 2026 (2–16 Mei 2026).',
     },
   },
 };

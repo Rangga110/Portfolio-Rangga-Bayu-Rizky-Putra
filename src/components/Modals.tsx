@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -228,7 +228,7 @@ export function CredentialModal({ credential: rawCredential, onClose }: Credenti
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700/80 dark:bg-[#0b1122]"
+            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700/80 dark:bg-[#0b1122]"
           >
             <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800 sm:px-6 sm:py-4">
               <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:text-xs">
@@ -263,11 +263,13 @@ export function CredentialModal({ credential: rawCredential, onClose }: Credenti
               </p>
 
               {credential.image && (
-                <div className="mt-5 overflow-hidden rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700/80 dark:bg-[#050814]">
+                <div className="mt-5 overflow-hidden rounded-lg border border-slate-200 bg-slate-100/90 p-2 select-none dark:border-slate-700/80 dark:bg-slate-900/60">
                   <img
                     src={credential.image}
                     alt={`${credential.title} certificate preview`}
-                    className="h-auto w-full object-contain"
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
+                    className="mx-auto max-h-[60vh] w-full rounded object-contain"
                   />
                 </div>
               )}
@@ -315,11 +317,9 @@ export function CredentialModal({ credential: rawCredential, onClose }: Credenti
                   </p>
                 )}
 
-                {!credential.image && (
-                  <p className="mt-4 border-t border-slate-200 pt-3 text-[11px] leading-relaxed text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
-                    {t.credentials.scanPlaceholder}
-                  </p>
-                )}
+                <p className="mt-4 border-t border-slate-200 pt-3 text-[11px] leading-relaxed text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
+                  {credential.image ? t.credentials.watermarkNote : t.credentials.scanPlaceholder}
+                </p>
               </div>
 
               <p className="mt-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
@@ -356,9 +356,17 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
   const [senderName, setSenderName] = useState('');
   const [senderEmail, setSenderEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState('');
+  const openedAtRef = useRef<number>(Date.now());
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<{ id: string; emailDelivered: boolean } | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      openedAtRef.current = Date.now();
+    }
+  }, [isOpen]);
 
   const handleCopyEmail = async () => {
     try {
@@ -383,6 +391,8 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
           name: senderName.trim(),
           email: senderEmail.trim(),
           message: message.trim(),
+          website,
+          elapsedMs: Date.now() - openedAtRef.current,
         }),
       });
       const data = (await response.json()) as {
@@ -417,6 +427,8 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
     setSenderName('');
     setSenderEmail('');
     setMessage('');
+    setWebsite('');
+    openedAtRef.current = Date.now();
   };
 
   return (
@@ -555,6 +567,18 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
                         {errorMsg}
                       </div>
                     )}
+                    <div className="sr-only" aria-hidden="true">
+                      <label htmlFor="contact-website">Website</label>
+                      <input
+                        id="contact-website"
+                        name="website"
+                        type="text"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={website}
+                        onChange={(e) => setWebsite(e.target.value)}
+                      />
+                    </div>
                     <div>
                       <label htmlFor="contact-name" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                         {t.modals.nameLabel}
@@ -638,6 +662,7 @@ export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
   // Session token lives strictly in React memory (never persisted to localStorage)
   const [token, setToken] = useState<string | null>(null);
   const [needsSetup, setNeedsSetup] = useState<boolean>(false);
+  const [setupLocked, setSetupLocked] = useState<boolean>(false);
   const [statusLoading, setStatusLoading] = useState<boolean>(false);
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
@@ -673,8 +698,11 @@ export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
       setAuthError(null);
       try {
         const res = await fetch('/api/admin/status');
-        const data = (await res.json()) as { needsSetup?: boolean };
-        if (active) setNeedsSetup(Boolean(data.needsSetup));
+        const data = (await res.json()) as { needsSetup?: boolean; setupLocked?: boolean };
+        if (active) {
+          setNeedsSetup(Boolean(data.needsSetup));
+          setSetupLocked(Boolean(data.setupLocked));
+        }
       } catch {
         if (active) setAuthError(t.admin.unreachable);
       } finally {
@@ -711,6 +739,7 @@ export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
         return;
       }
       setNeedsSetup(false);
+      setSetupLocked(false);
       setPassword('');
       setToken(data.token);
     } catch {
@@ -735,11 +764,22 @@ export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
     }
   };
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
+    const activeToken = token;
     setToken(null);
     setInquiries([]);
     setPassword('');
     setAuthError(null);
+    if (activeToken) {
+      try {
+        await fetch('/api/admin/logout', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${activeToken}` },
+        });
+      } catch {
+        // Token cleared locally even if network fails
+      }
+    }
   };
 
   return (
@@ -797,6 +837,16 @@ export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
                   {t.admin.checkingStatus}
                 </div>
+              ) : setupLocked ? (
+                <div className="mx-auto max-w-sm space-y-3 py-8 text-center">
+                  <Lock className="mx-auto h-7 w-7 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                  <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-50">
+                    {t.admin.setupLockedTitle}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                    {t.admin.setupLockedDesc}
+                  </p>
+                </div>
               ) : !token ? (
                 <form onSubmit={handleAuthSubmit} className="mx-auto max-w-sm space-y-4 py-4">
                   <div>
@@ -825,7 +875,7 @@ export function AdminInboxModal({ isOpen, onClose }: AdminInboxModalProps) {
                       id="owner-password"
                       type="password"
                       required
-                      minLength={needsSetup ? 8 : 1}
+                      minLength={needsSetup ? 12 : 1}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder={needsSetup ? t.admin.setupPlaceholder : t.admin.signInPlaceholder}
