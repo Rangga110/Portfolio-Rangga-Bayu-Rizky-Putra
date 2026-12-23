@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: rangga-bayu-portfolio
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: NODE_ENV=production node server.ts
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_PASSCODE
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: CONTACT_RECEIVER_EMAIL
+        sync: false

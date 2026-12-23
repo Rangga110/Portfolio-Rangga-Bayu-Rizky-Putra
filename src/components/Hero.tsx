@@ -1,0 +1,532 @@
+import { PointerEvent, useEffect, useRef, useState } from 'react';
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Check,
+  Copy,
+  FileDown,
+  Github,
+  Linkedin,
+  Mail,
+} from 'lucide-react';
+import {
+  AWARDS,
+  CERTIFICATIONS,
+  EDUCATION,
+  LEADERSHIP_ITEMS,
+  PROFILE,
+  PROJECTS,
+} from '../data/portfolio';
+import { useLanguage } from '../i18n/LanguageContext';
+
+function useReducedMotionPref(): boolean {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!mq) return;
+    setReduced(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+  return reduced;
+}
+
+function TypedRoleText({ items }: { items: string[] }) {
+  const reduced = useReducedMotionPref();
+  const [index, setIndex] = useState(0);
+  const [display, setDisplay] = useState(items[0] || '');
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    setIndex(0);
+    setDeleting(false);
+    setDisplay(items[0] || '');
+  }, [items]);
+
+  useEffect(() => {
+    if (reduced || items.length <= 1) {
+      setDisplay(items[0] || '');
+      return;
+    }
+
+    const current = items[index] || '';
+    let delay = deleting ? 28 : 52;
+
+    if (!deleting && display === current) {
+      delay = 1900;
+    } else if (deleting && display === '') {
+      setDeleting(false);
+      setIndex((prev) => (prev + 1) % items.length);
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      if (!deleting && display === current) {
+        setDeleting(true);
+      } else if (deleting) {
+        setDisplay(current.slice(0, Math.max(0, display.length - 1)));
+      } else {
+        setDisplay(current.slice(0, display.length + 1));
+      }
+    }, delay);
+
+    return () => window.clearTimeout(timer);
+  }, [deleting, display, index, items, reduced]);
+
+  return (
+    <span className="inline-flex items-center">
+      <span>{display}</span>
+      <span
+        aria-hidden="true"
+        className="animate-caret ml-1 inline-block h-[1.05em] w-[2px] rounded-full bg-indigo-400 align-middle"
+      />
+    </span>
+  );
+}
+
+function InteractivePortraitCard({
+  imgError,
+  onImgError,
+  statuses,
+  availabilityCaption,
+}: {
+  imgError: boolean;
+  onImgError: () => void;
+  statuses: string[];
+  availabilityCaption: string;
+}) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = useState(false);
+
+  const mouseX = useMotionValue(0.5);
+  const mouseY = useMotionValue(0.5);
+
+  const springConfig = { stiffness: 240, damping: 24, mass: 0.6 };
+  const smoothX = useSpring(mouseX, springConfig);
+  const smoothY = useSpring(mouseY, springConfig);
+
+  const rotateY = useTransform(smoothX, [0, 1], [-10, 10]);
+  const rotateX = useTransform(smoothY, [0, 1], [10, -10]);
+
+  const imgX = useTransform(smoothX, [0, 1], [10, -10]);
+  const imgY = useTransform(smoothY, [0, 1], [10, -10]);
+
+  const badgeX = useTransform(smoothX, [0, 1], [-8, 8]);
+  const badgeY = useTransform(smoothY, [0, 1], [-6, 6]);
+
+  const [statusIdx, setStatusIdx] = useState(0);
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (mq?.matches || statuses.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setStatusIdx((prev) => (prev + 1) % statuses.length);
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, [statuses]);
+
+  const glareX = useTransform(smoothX, [0, 1], [0, 100]);
+  const glareY = useTransform(smoothY, [0, 1], [0, 100]);
+  const glareBackground = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(96, 165, 250, 0.24), rgba(167, 139, 250, 0.1) 30%, transparent 65%)`;
+
+  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+    mouseX.set(px);
+    mouseY.set(py);
+  };
+
+  const handlePointerLeave = () => {
+    setHovered(false);
+    mouseX.set(0.5);
+    mouseY.set(0.5);
+  };
+
+  return (
+    <div
+      style={{ perspective: 1100 }}
+      className="relative mx-auto w-full max-w-[260px] sm:max-w-[300px] md:ml-auto md:mr-0 md:max-w-none md:w-[320px] lg:w-[430px] xl:w-[460px]"
+    >
+      {/* Soft ambient blue-violet halo behind the portrait frame */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-3 rounded-2xl bg-gradient-to-br from-blue-600/20 via-indigo-500/12 to-violet-600/20 blur-xl sm:-inset-5 sm:rounded-3xl sm:blur-2xl"
+      />
+
+      {/* Floating interactive terminal tag overlapping top-right edge */}
+      <motion.div
+        style={{ x: badgeX, y: badgeY }}
+        initial={{ opacity: 0, y: -10, scale: 0.94 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.45, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        className="pointer-events-none absolute -right-2 top-4 z-20 rounded-lg border border-slate-600/70 bg-[#070d1f]/92 px-2.5 py-1.5 font-mono text-[10.5px] text-slate-100 shadow-xl shadow-blue-950/40 backdrop-blur-md sm:-right-4 sm:top-6 sm:px-3 sm:text-xs"
+      >
+        <span className="mr-1.5 text-blue-400" aria-hidden="true">$</span>
+        <motion.span
+          key={statuses[statusIdx % statuses.length]}
+          initial={{ opacity: 0, y: 3 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25 }}
+          className="inline-block"
+        >
+          {statuses[statusIdx % statuses.length]}
+        </motion.span>
+        <span
+          aria-hidden="true"
+          className="animate-caret ml-1 inline-block h-[0.95em] w-[5px] bg-blue-400/90 align-middle"
+        />
+      </motion.div>
+
+      <motion.div
+        ref={cardRef}
+        drag
+        dragSnapToOrigin
+        dragElastic={0.42}
+        dragMomentum={false}
+        onPointerEnter={() => setHovered(true)}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        initial={{ opacity: 0, y: 18, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        whileDrag={{
+          scale: 1.03,
+          zIndex: 30,
+          boxShadow: '0 32px 64px -16px rgba(37, 99, 235, 0.38)',
+        }}
+        transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+        style={{
+          rotateX,
+          rotateY,
+          transformStyle: 'preserve-3d',
+        }}
+        className="relative z-10 aspect-[1/1.05] w-full cursor-grab select-none touch-none overflow-hidden rounded-lg border border-slate-600/50 bg-[#0b1122] shadow-2xl transition-colors duration-200 hover:border-blue-400/55 active:cursor-grabbing sm:aspect-[1/1.08]"
+        aria-label="Interactive draggable portrait of Rangga Bayu Rizky Putra"
+      >
+        {!imgError ? (
+          <motion.img
+            src={PROFILE.heroImage}
+            alt="Portrait of Rangga Bayu Rizky Putra"
+            draggable={false}
+            onError={onImgError}
+            style={{ x: imgX, y: imgY, scale: 1.12 }}
+            className="pointer-events-none h-full w-full object-cover object-[50%_54%] sm:object-[50%_58%]"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col justify-end bg-gradient-to-br from-[#121e3a] to-[#050814] p-4 sm:p-6">
+            <span className="font-mono text-[11px] text-blue-400 sm:text-xs">Information Systems</span>
+            <span className="mt-1 font-display text-xl font-semibold text-slate-100 sm:text-2xl">
+              Data &amp; Systems Builder
+            </span>
+          </div>
+        )}
+
+        {/* Dynamic radial specular sheen */}
+        <motion.div
+          aria-hidden="true"
+          style={{ background: glareBackground }}
+          animate={{ opacity: hovered ? 1 : 0 }}
+          transition={{ duration: 0.2 }}
+          className="pointer-events-none absolute inset-0 mix-blend-screen"
+        />
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050814]/80 via-transparent to-transparent"
+        />
+
+        {/* Bottom-left frosted availability caption matching reference placement */}
+        <div className="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-center rounded-md border border-slate-500/40 bg-[#070d1f]/75 px-2.5 py-1.5 text-[10.5px] leading-snug backdrop-blur-md sm:bottom-3.5 sm:left-3.5 sm:right-auto sm:justify-start sm:px-3.5 sm:py-2 sm:text-xs">
+          <span className="font-medium text-slate-100">{availabilityCaption}</span>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+interface HeroProps {
+  onOpenContact: () => void;
+  onOpenResume: () => void;
+}
+
+export function Hero({ onOpenContact, onOpenResume }: HeroProps) {
+  const { t } = useLanguage();
+  const [imgError, setImgError] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [showScrollCue, setShowScrollCue] = useState(true);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowScrollCue(window.scrollY < 90);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <section
+      id="top"
+      className="relative border-b border-slate-800/50 bg-transparent"
+    >
+      {/* Main full-height open editorial Hero matching reference proportions */}
+      <div className="relative mx-auto flex min-h-[calc(100svh-3.5rem)] max-w-7xl flex-col justify-between px-4 pb-6 pt-5 sm:min-h-[calc(100vh-4rem)] sm:px-6 sm:pb-8 sm:pt-12 lg:px-10 lg:pt-16">
+        <div className="grid flex-1 grid-cols-1 items-center gap-6 sm:gap-8 md:grid-cols-12 md:gap-6 lg:gap-8">
+          {/* Left column: Open editorial typography (below portrait on mobile only, left from 768px+) */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="order-2 md:order-1 md:col-span-6 lg:col-span-6 xl:col-span-7"
+          >
+            <p className="font-mono text-[11px] leading-relaxed tracking-wide text-slate-400 sm:text-xs">
+              Information Systems
+              <span className="mx-1.5 text-slate-600 sm:mx-2" aria-hidden="true">·</span>
+              {t.hero.eyebrowMiddle}
+              <span className="mx-1.5 text-slate-600 sm:mx-2" aria-hidden="true">·</span>
+              {PROFILE.location}
+            </p>
+
+            <h1
+              className="mt-3.5 font-display font-bold tracking-tight leading-[1.04] sm:mt-5"
+              style={{ fontSize: 'clamp(2.15rem, 5.2vw, 4.75rem)' }}
+            >
+              <span className="block text-slate-50">Rangga Bayu</span>
+              <span className="block bg-gradient-to-r from-blue-500 via-indigo-400 to-violet-500 bg-clip-text text-transparent">
+                Rizky Putra
+              </span>
+            </h1>
+
+            <p className="mt-3 min-h-[1.75rem] text-base font-medium text-blue-400 sm:mt-4 sm:text-lg lg:text-xl">
+              <TypedRoleText items={t.hero.typedRoles} />
+            </p>
+
+            <p className="mt-3.5 max-w-[54ch] text-sm leading-relaxed text-slate-300 sm:mt-5 sm:text-base">
+              {t.hero.valueProp}
+            </p>
+
+            {/* Primary CTA row */}
+            <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
+              <a
+                href="#projects"
+                className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-[13px] font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#1D4ED8] sm:min-h-[44px] sm:flex-none sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
+              >
+                {t.hero.viewProjects}
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+
+              <button
+                type="button"
+                onClick={onOpenResume}
+                className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-700/80 bg-[#0b1122]/75 px-4 py-2 text-[13px] font-medium text-slate-100 whitespace-nowrap shrink-0 backdrop-blur-sm transition-colors duration-150 hover:border-blue-400/60 hover:text-white cursor-pointer sm:min-h-[44px] sm:flex-none sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
+              >
+                <FileDown className="h-4 w-4 text-blue-400" aria-hidden="true" />
+                {t.hero.downloadCv}
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenContact}
+                className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-700/80 bg-[#0b1122]/75 px-4 py-2 text-[13px] font-medium text-slate-100 whitespace-nowrap shrink-0 backdrop-blur-sm transition-colors duration-150 hover:border-blue-400/60 hover:text-white cursor-pointer sm:min-h-[44px] sm:flex-none sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
+              >
+                <Mail className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                {t.hero.contactMe}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex min-h-[40px] items-center gap-1.5 px-2 py-2 text-[13px] font-medium text-slate-300 whitespace-nowrap shrink-0 transition-colors hover:text-blue-300 cursor-pointer sm:min-h-[44px] sm:px-3 sm:text-sm"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                    {t.hero.copied}
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                    {t.hero.copyEmail}
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* Compact square dark social icon buttons */}
+            <div className="mt-5 flex items-center gap-2 sm:mt-7 sm:gap-2.5">
+              <a
+                href={`mailto:${PROFILE.email}`}
+                aria-label="Send email"
+                title="Email"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800/90 bg-[#0b1122]/75 text-slate-300 backdrop-blur-sm transition-colors hover:border-blue-500/50 hover:text-white sm:h-10 sm:w-10"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href={PROFILE.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn profile"
+                title="LinkedIn"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800/90 bg-[#0b1122]/75 text-slate-300 backdrop-blur-sm transition-colors hover:border-blue-500/50 hover:text-white sm:h-10 sm:w-10"
+              >
+                <Linkedin className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href={PROFILE.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub profile"
+                title="GitHub"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800/90 bg-[#0b1122]/75 text-slate-300 backdrop-blur-sm transition-colors hover:border-blue-500/50 hover:text-white sm:h-10 sm:w-10"
+              >
+                <Github className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+          </motion.div>
+
+          {/* Right column: Square-tall portrait (above name on mobile only, flush-right from 768px+) */}
+          <div className="order-1 flex justify-center md:order-2 md:col-span-6 md:justify-end xl:col-span-5">
+            <InteractivePortraitCard
+              imgError={imgError}
+              onImgError={() => setImgError(true)}
+              statuses={t.hero.terminalStatuses}
+              availabilityCaption={t.hero.availabilityCaption}
+            />
+          </div>
+        </div>
+
+        {/* Animated "Scroll to Explore" cue at bottom center */}
+        <motion.div
+          animate={{ opacity: showScrollCue ? 1 : 0, y: showScrollCue ? 0 : 8 }}
+          transition={{ duration: 0.25 }}
+          className={`mt-6 flex justify-center sm:mt-8 lg:mt-10 ${
+            showScrollCue ? '' : 'pointer-events-none'
+          }`}
+        >
+          <a
+            href="#overview"
+            className="group inline-flex flex-col items-center gap-1 text-[10px] font-medium tracking-[0.2em] text-slate-400 transition-colors hover:text-blue-300 sm:gap-1.5 sm:text-[11px] sm:tracking-[0.22em]"
+          >
+            <span>{t.hero.scrollCue}</span>
+            <motion.span
+              animate={{ y: [0, 5, 0] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+              className="inline-flex items-center justify-center text-slate-400 group-hover:text-blue-300"
+            >
+              <ArrowDown className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+            </motion.span>
+          </a>
+        </motion.div>
+      </div>
+
+      {/* Snapshot Bento Strip right beneath the opening Hero fold (translucent over global canvas) */}
+      <div id="overview" className="relative border-t border-slate-800/50 bg-transparent">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-3 px-4 py-7 sm:gap-4 sm:px-6 sm:py-10 md:grid-cols-2 lg:grid-cols-12 lg:px-10">
+          {/* Education & Academic Track Card */}
+          <motion.div
+            id="education"
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col justify-between rounded-2xl border border-slate-800/80 bg-[#0b1122]/80 p-4 backdrop-blur-md sm:p-6 lg:col-span-5"
+          >
+            <div>
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
+                <span>{t.hero.educationLabel}</span>
+                <span className="font-mono text-[11px] text-blue-400 tabular-nums sm:text-xs">
+                  {t.hero.activeTrack}
+                </span>
+              </div>
+              <h2 className="mt-2 font-display text-base font-semibold text-slate-50 sm:text-lg">
+                {EDUCATION.institution}
+              </h2>
+              <p className="mt-1 text-[13px] text-slate-300 sm:text-sm">{t.hero.degreeLabel}</p>
+            </div>
+            <p className="mt-3.5 border-t border-slate-800/80 pt-3 font-mono text-[11px] leading-relaxed text-slate-400 tabular-nums sm:mt-4 sm:text-xs">
+              {EDUCATION.faculty} · NIM {EDUCATION.nim}
+            </p>
+          </motion.div>
+
+          {/* Working Principle Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.35, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col justify-between rounded-2xl border border-slate-800/80 bg-[#0b1122]/80 p-4 backdrop-blur-md sm:p-6 lg:col-span-4"
+          >
+            <div>
+              <div className="text-xs text-indigo-300">{t.hero.workingPrincipleLabel}</div>
+              <p className="mt-2 font-display text-lg font-semibold tracking-tight text-slate-50 sm:text-xl">
+                &ldquo;{t.hero.workingPrincipleMotto}&rdquo;
+              </p>
+            </div>
+            <p className="mt-2.5 text-[13px] leading-relaxed text-slate-400 sm:mt-3 sm:text-sm">
+              {t.hero.workingPrincipleDesc}
+            </p>
+          </motion.div>
+
+          {/* Portfolio Summary Counts (strictly derived from verified records) */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.35, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col justify-between rounded-2xl border border-slate-800/80 bg-[#0b1122]/80 p-4 backdrop-blur-md sm:p-6 md:col-span-2 lg:col-span-3"
+          >
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+              <div>
+                <div className="font-mono text-lg font-semibold text-slate-50 tabular-nums sm:text-xl">
+                  {PROJECTS.length}
+                </div>
+                <div className="text-[11px] text-slate-400">{t.hero.selectedWorks}</div>
+              </div>
+              <div>
+                <div className="font-mono text-lg font-semibold text-emerald-400 tabular-nums sm:text-xl">
+                  {PROJECTS.filter((p) => Boolean(p.liveUrl)).length}
+                </div>
+                <div className="text-[11px] text-slate-400">{t.hero.liveDeployments}</div>
+              </div>
+              <div>
+                <div className="font-mono text-lg font-semibold text-blue-400 tabular-nums sm:text-xl">
+                  {CERTIFICATIONS.length + AWARDS.length}
+                </div>
+                <div className="text-[11px] text-slate-400">{t.hero.verifiedRecords}</div>
+              </div>
+              <div>
+                <div className="font-mono text-lg font-semibold text-indigo-300 tabular-nums sm:text-xl">
+                  {LEADERSHIP_ITEMS.length}
+                </div>
+                <div className="text-[11px] text-slate-400">{t.hero.activeRoles}</div>
+              </div>
+            </div>
+            <p className="mt-3.5 border-t border-slate-800/80 pt-3 text-[11px] leading-relaxed text-slate-400 sm:text-xs">
+              {t.hero.courseworkPrefix}: CPM, IS Analysis, Databases &amp; UI/UX
+            </p>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}
