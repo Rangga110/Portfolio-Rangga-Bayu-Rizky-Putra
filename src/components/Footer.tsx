@@ -25,8 +25,19 @@ export function Footer({ onOpenInbox, onOpenResume }: FooterProps) {
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
           {/* Brand column */}
           <div className="space-y-4 lg:col-span-6">
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white font-display text-sm font-bold tracking-tight text-slate-900 shadow-xs dark:border-slate-800 dark:bg-[#0f1629] dark:text-slate-100">
-              RB
+            <div className="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white/90 p-1 shadow-xs dark:border-slate-700/80 dark:bg-[#0f1629]">
+              <img
+                src="/assets/brand/crest-light.png"
+                alt={PROFILE.name}
+                draggable={false}
+                className="block h-full w-full object-contain dark:hidden"
+              />
+              <img
+                src="/assets/brand/crest-dark.png"
+                alt={PROFILE.name}
+                draggable={false}
+                className="hidden h-full w-full object-contain dark:block"
+              />
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               {t.footer.tagline}

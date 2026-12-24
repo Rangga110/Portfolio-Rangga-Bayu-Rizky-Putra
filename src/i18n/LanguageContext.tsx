@@ -281,7 +281,7 @@ const TRANSLATIONS: Record<Language, Translations> = {
       eyebrowFirst: 'Information Systems',
       eyebrowMiddle: 'Data Analytics & BI',
       valueProp:
-        'Bachelor of Science in Information Systems student at Universitas Merdeka Malang (Student ID 24083000132, Class 5F, Data Analysis track) building administrative web systems, data-backed workflows, and applied AI/Web3 concepts.',
+        'Bachelor of Science in Information Systems student at Universitas Merdeka Malang (Class 5F, Data Analysis track) building administrative web systems, data-backed workflows, and applied AI/Web3 concepts.',
       viewProjects: 'View Projects',
       downloadCv: 'Download CV',
       contactMe: 'Contact Me',
@@ -612,7 +612,7 @@ const TRANSLATIONS: Record<Language, Translations> = {
       eyebrowFirst: 'Sistem Informasi',
       eyebrowMiddle: 'Analisis Data & BI',
       valueProp:
-        'Mahasiswa S1 Sistem Informasi Universitas Merdeka Malang (NIM 24083000132, Kelas 5F, peminatan Data Analysis) yang membangun sistem web administratif, alur kerja berbasis data, serta konsep terapan AI dan Web3.',
+        'Mahasiswa S1 Sistem Informasi Universitas Merdeka Malang (Kelas 5F, peminatan Data Analysis) yang membangun sistem web administratif, alur kerja berbasis data, serta konsep terapan AI dan Web3.',
       viewProjects: 'Lihat Proyek',
       downloadCv: 'Unduh CV',
       contactMe: 'Hubungi Saya',

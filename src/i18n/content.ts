@@ -23,7 +23,7 @@ export function getLocalizedProfile(lang: Language) {
         institution: 'Universitas Merdeka Malang (UNMER Malang)',
         degree: 'S1 Sistem Informasi',
         faculty: 'Fakultas Teknologi Informasi',
-        nimDisplay: `NIM ${EDUCATION.nim}`,
+        nimDisplay: 'Peminatan Data Analysis · Kelas 5F',
         track: 'Peminatan Data Analysis (Kelas 5F, Aktif)',
         location: 'Malang, Jawa Timur, Indonesia',
         courseworkDisplay: [
@@ -48,7 +48,7 @@ export function getLocalizedProfile(lang: Language) {
       institution: 'Universitas Merdeka Malang (UNMER Malang)',
       degree: 'Bachelor of Science in Information Systems (B.Sc.)',
       faculty: 'Faculty of Information Technology',
-      nimDisplay: `Student ID ${EDUCATION.nim}`,
+      nimDisplay: 'Data Analysis Track · Class 5F',
       track: 'Data Analysis Track (Class 5F, Active)',
       location: 'Malang, East Java, Indonesia',
       courseworkDisplay: [

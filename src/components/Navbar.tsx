@@ -64,14 +64,25 @@ export function Navbar({ onOpenContact, onOpenSearch, onOpenResume }: NavbarProp
       }`}
     >
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:h-16 sm:gap-8 sm:px-6 lg:px-10">
-        {/* Zone 1: Initials monogram mark */}
+        {/* Zone 1: Personal crest logo mark */}
         <a
           href="#top"
           aria-label={PROFILE.name}
           title={PROFILE.name}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300/90 bg-white/90 font-display text-[17px] leading-none font-bold tracking-[-0.03em] [font-optical-sizing:none] [font-variation-settings:'opsz'_76] text-slate-900 whitespace-nowrap shrink-0 shadow-xs transition-colors hover:border-blue-500/60 hover:text-blue-600 dark:border-slate-700/80 dark:bg-[#0b1122]/85 dark:text-slate-50 dark:shadow-none dark:hover:border-blue-400/60 dark:hover:text-blue-300 sm:h-10 sm:w-10 sm:text-[19px]"
+          className="inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg border border-slate-300/85 bg-white/90 p-1 whitespace-nowrap shrink-0 shadow-xs transition-colors hover:border-blue-500/70 dark:border-slate-700/80 dark:bg-[#0b1122]/85 dark:shadow-none dark:hover:border-blue-400/70 sm:h-10 sm:w-10"
         >
-          RB
+          <img
+            src="/assets/brand/crest-light.png"
+            alt={PROFILE.name}
+            draggable={false}
+            className="block h-full w-full object-contain dark:hidden"
+          />
+          <img
+            src="/assets/brand/crest-dark.png"
+            alt={PROFILE.name}
+            draggable={false}
+            className="hidden h-full w-full object-contain dark:block"
+          />
         </a>
 
         {/* Zone 2: 5 concise single-line navigation links */}

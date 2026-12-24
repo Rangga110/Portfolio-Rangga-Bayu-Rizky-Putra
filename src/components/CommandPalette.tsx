@@ -98,7 +98,7 @@ export function CommandPalette({
         group: 'Quick Actions',
         title: t.command.navEducationTitle,
         subtitle: t.command.navEducationSub,
-        keywords: 'education unmer malang nim 24083000132 overview pendidikan s1 sistem informasi',
+        keywords: 'education unmer malang data analysis overview pendidikan s1 sistem informasi',
         icon: 'nav',
         onSelect: () => jumpTo('#education'),
       },

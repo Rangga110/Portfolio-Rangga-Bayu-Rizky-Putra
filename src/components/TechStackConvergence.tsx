@@ -457,17 +457,26 @@ function ConvergenceLayer({
         })}
       </svg>
 
-      {/* Center RB Monogram Hub */}
+      {/* Center Logo Crest Hub */}
       <div className="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2">
         <motion.div
           animate={{ scale: anyActive ? 1.06 : 1 }}
           transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
           className="relative flex h-20 w-20 items-center justify-center rounded-full border border-slate-300/80 bg-white/75 shadow-xl shadow-blue-900/10 backdrop-blur-md dark:border-slate-600/50 dark:bg-[#070d1f]/85 dark:shadow-[0_0_48px_-8px_rgba(99,102,241,0.45)] sm:h-24 sm:w-24"
         >
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white to-slate-100 shadow-inner dark:border-slate-600/60 dark:from-[#121a33] dark:to-[#070c1b] sm:h-16 sm:w-16">
-            <span className="font-display text-2xl font-bold leading-none tracking-[-0.03em] [font-optical-sizing:none] [font-variation-settings:'opsz'_76] text-slate-900 dark:text-slate-50 sm:text-[26px]">
-              RB
-            </span>
+          <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white to-slate-100 p-1.5 shadow-inner dark:border-slate-600/60 dark:from-[#121a33] dark:to-[#070c1b] sm:h-16 sm:w-16">
+            <img
+              src="/assets/brand/crest-light.png"
+              alt="Rangga Bayu Rizky Putra crest logo"
+              draggable={false}
+              className="block h-full w-full object-contain dark:hidden"
+            />
+            <img
+              src="/assets/brand/crest-dark.png"
+              alt="Rangga Bayu Rizky Putra crest logo"
+              draggable={false}
+              className="hidden h-full w-full object-contain dark:block"
+            />
           </div>
         </motion.div>
       </div>
