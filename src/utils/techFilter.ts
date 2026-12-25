@@ -9,7 +9,7 @@ interface TechRelation {
 const TECH_RELATIONS: Record<string, TechRelation> = {
   // Data & Databases
   PostgreSQL: {
-    projectIds: ['bandulan'],
+    projectIds: ['bandulan', 'reloka'],
     credentialIds: [],
     techTerms: ['PostgreSQL'],
   },
@@ -31,7 +31,7 @@ const TECH_RELATIONS: Record<string, TechRelation> = {
 
   // Engineering
   TypeScript: {
-    projectIds: ['bandulan'],
+    projectIds: ['bandulan', 'reloka'],
     credentialIds: [],
     techTerms: ['TypeScript'],
   },
@@ -51,7 +51,7 @@ const TECH_RELATIONS: Record<string, TechRelation> = {
     techTerms: ['Java'],
   },
   HTML: {
-    projectIds: [],
+    projectIds: ['web-daftar-tugas'],
     credentialIds: [],
     techTerms: ['HTML', 'HTML5'],
   },
@@ -100,12 +100,12 @@ const TECH_RELATIONS: Record<string, TechRelation> = {
     techTerms: ['Docker'],
   },
   Vercel: {
-    projectIds: ['bandulan'],
+    projectIds: ['bandulan', 'reloka'],
     credentialIds: [],
     techTerms: ['Vercel'],
   },
   'Git / GitHub': {
-    projectIds: [],
+    projectIds: ['reloka', 'web-daftar-tugas'],
     credentialIds: [],
     techTerms: ['Git', 'GitHub'],
   },

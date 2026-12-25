@@ -220,6 +220,9 @@ export function ProjectVisual({ project, className = '' }: ProjectVisualProps) {
   const [imgError, setImgError] = useState(false);
 
   if (project.image && !imgError) {
+    const isLiveScreenshot =
+      project.image.startsWith('/assets/projects/') &&
+      !project.image.includes('tugas-live');
     return (
       <div className={`relative overflow-hidden bg-slate-200 dark:bg-[#0e1729] ${className}`}>
         <img
@@ -227,12 +230,14 @@ export function ProjectVisual({ project, className = '' }: ProjectVisualProps) {
           alt={project.imageAlt || project.title}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
-          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          className={`h-full w-full object-cover ${
+            isLiveScreenshot ? 'object-top' : 'object-center'
+          } transition-transform duration-500 ease-out group-hover:scale-[1.03]`}
           loading="lazy"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent dark:from-[#050814]/70 dark:via-[#050814]/10"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent dark:from-[#050814]/65 dark:via-[#050814]/10"
         />
       </div>
     );

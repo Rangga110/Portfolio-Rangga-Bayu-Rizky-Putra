@@ -200,14 +200,37 @@ const PROJECT_LOCALIZED_ID: Record<
   Pick<ProjectItem, 'title' | 'subtitle' | 'summary' | 'impact' | 'liveLabel'>
 > = {
   bandulan: {
-    title: 'Digitalisasi Administrasi Kelurahan Bandulan',
-    subtitle: 'Aplikasi Web Sektor Publik · Sudah Diterapkan',
+    title: 'Sistem Insentif Keagamaan Kelurahan Bandulan (SIKB)',
+    subtitle: 'Aplikasi Web Sektor Publik · Tayang Aktif (5 Peran)',
     summary:
-      'Sistem web pengelolaan administrasi dan insentif keagamaan untuk merapikan pencatatan data, pemantauan penerima manfaat, dan alur pelaporan di tingkat kelurahan.',
+      'Aplikasi web operasional untuk mengelola dan memverifikasi honorarium serta insentif keagamaan bagi 5 peran (Guru TPQ, Guru Sekolah Minggu, Marbot, Perawat Jenazah, dan Penjaga Makam) di Kelurahan Bandulan, Kota Malang.',
     impact: [
+      'Menghadirkan akses terpisah bagi penerima manfaat dan aparatur kelurahan lengkap dengan fitur cek NIK tanpa login.',
       'Menggantikan pencatatan manual yang tersebar dengan basis data relasional terstruktur berbasis PostgreSQL.',
-      'Menghadirkan antarmuka web TypeScript yang mudah dirawat dan langsung tayang melalui Vercel.',
-      'Menyesuaikan struktur data administratif dengan kebutuhan verifikasi resmi Kelurahan Bandulan.',
+      'Antarmuka web TypeScript terawat yang sudah diterapkan langsung di Vercel.',
+    ],
+    liveLabel: 'Buka Aplikasi',
+  },
+  reloka: {
+    title: 'RELOKA — Platform Pindahan & Angkut Barang Malang',
+    subtitle: 'Aplikasi Web & Android Aktif · Mode User & Mitra Driver',
+    summary:
+      'Platform pemesanan jasa pindahan kost, apartemen, dan angkut barang di Malang Raya dengan pemindaian barang RelokaAI, mode ganda User/Mitra Driver, mode gelap, serta proteksi transaksi RelokaChain Escrow.',
+    impact: [
+      'Tayang aktif di Vercel dengan basis kode TypeScript full-stack (React, Express, Drizzle/PostgreSQL, Firebase) serta struktur build Android.',
+      'Merancang alur estimasi tarif transparan (diskon KTM s.d. 30%) untuk area Malang Raya (UB, UM, UMM, Suhat, Sawojajar).',
+      'Kode sumber dipublikasikan secara terbuka di GitHub melalui repositori RELOKA dan RELOKA.apk.',
+    ],
+    liveLabel: 'Buka Aplikasi',
+  },
+  'web-daftar-tugas': {
+    title: 'Web Daftar Tugas Sederhana',
+    subtitle: 'Aplikasi Pencatat Tugas · Tayang di Netlify',
+    summary:
+      'Aplikasi web manajemen daftar tugas ringan dengan input cepat, filter status (Semua, Aktif, Selesai), dan fitur hapus tugas selesai dalam satu klik.',
+    impact: [
+      'Tayang aktif di Netlify dengan antarmuka bersih yang fokus pada kemudahan pencatatan harian.',
+      'Repositori kode sumber dan tautan live tersedia terbuka di GitHub.',
     ],
     liveLabel: 'Buka Aplikasi',
   },
@@ -229,16 +252,6 @@ const PROJECT_LOCALIZED_ID: Record<
     impact: [
       'Merancang alur mekanis dan pemilahan optik menyeluruh berdasarkan ambang batas warna RGB.',
       'Bertujuan mengurangi hambatan penyortiran manual sekaligus meningkatkan konsistensi mutu bagi petani kecil.',
-    ],
-  },
-  reloka: {
-    title: 'RELOKA',
-    subtitle: 'Platform Relokasi Cerdas untuk Kota Malang',
-    summary:
-      'Konsep platform relokasi berbasis AI dan blockchain yang membantu mahasiswa baru maupun pekerja mencari hunian dan lingkungan tinggal yang sesuai di Malang.',
-    impact: [
-      'Memetakan kendala kepercayaan, verifikasi hunian, dan pencocokan lokasi yang sering dihadapi pendatang baru.',
-      'Menyusun alur rekomendasi berdasarkan anggaran, jarak tempuh, dan validasi daftar hunian yang transparan.',
     ],
   },
   'cream-crust': {
@@ -440,7 +453,7 @@ export function getLocalizedJournal(lang: Language) {
       accreditation: 'Terakreditasi Peringkat 4 (SINTA 4)',
       validity: 'Vol. 8 No. 2 (2023) – Vol. 13 No. 1 (2028)',
       disclaimer:
-        'Hanya sebagai referensi akreditasi jurnal — bukan sertifikat kelulusan atau penghargaan pribadi.',
+        'Artikel kolaborasi terpublikasi pada JAPI Vol. 11 No. 1 (2026), hlm. 19–24 — "Peningkatan Kualitas Layanan melalui Implementasi Alat Antropometri Berbasis IoT Dan Sistem Pendataan Web Di Posyandu Flamboyan, Kota Malang" (DOI: 10.33366/japi.v11i1.8029).',
     };
   }
   return JOURNAL_REFERENCE;
