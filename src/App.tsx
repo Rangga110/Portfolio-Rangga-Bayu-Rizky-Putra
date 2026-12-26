@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
+import { Analytics } from '@vercel/analytics/react';
 import { ConstellationBackdrop } from './components/ConstellationBackdrop';
 import { CommandPalette } from './components/CommandPalette';
 import { ScrollChrome } from './components/ScrollChrome';
@@ -173,6 +174,7 @@ export default function App() {
             isOpen={inboxOpen}
             onClose={() => setInboxOpen(false)}
           />
+          <Analytics />
         </div>
       </MotionConfig>
     </LanguageProvider>
