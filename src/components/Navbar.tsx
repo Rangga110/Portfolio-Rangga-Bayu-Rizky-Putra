@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Clock, FileDown, Github, Globe, Linkedin, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { PROFILE } from '../data/portfolio';
+import { PROFILE } from '../content/portfolio';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useTheme } from '../theme/ThemeContext';
 

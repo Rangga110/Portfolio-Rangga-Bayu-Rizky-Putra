@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { SKILL_GROUPS } from '../data/portfolio';
+import { SKILL_GROUPS } from '../content/portfolio';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getTechMatchCounts, normalizeTechLabel } from '../utils/techFilter';
 import { TechStackConvergence } from './TechStackConvergence';

@@ -1,5 +1,5 @@
 import { Github, Linkedin, Mail } from 'lucide-react';
-import { PROFILE } from '../data/portfolio';
+import { PROFILE } from '../content/portfolio';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface FooterProps {

@@ -9,7 +9,7 @@ import {
   Network,
   Users,
 } from 'lucide-react';
-import { LEADERSHIP_ITEMS } from '../data/portfolio';
+import { LEADERSHIP_ITEMS } from '../content/portfolio';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getLocalizedLeadership } from '../i18n/content';
 

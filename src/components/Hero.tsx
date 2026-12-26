@@ -24,7 +24,7 @@ import {
   LEADERSHIP_ITEMS,
   PROFILE,
   PROJECTS,
-} from '../data/portfolio';
+} from '../content/portfolio';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getLocalizedProfile } from '../i18n/content';
 import { normalizeTechLabel } from '../utils/techFilter';

@@ -1,4 +1,4 @@
-import { AWARDS, CERTIFICATIONS, PROJECTS } from '../data/portfolio';
+import { AWARDS, CERTIFICATIONS, PROJECTS } from '../content/portfolio';
 
 interface TechRelation {
   projectIds: string[];

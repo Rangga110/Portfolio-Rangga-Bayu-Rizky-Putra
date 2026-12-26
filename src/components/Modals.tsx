@@ -14,7 +14,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { CredentialItem, PROFILE, ProjectItem } from '../data/portfolio';
+import { CredentialItem, PROFILE, ProjectItem } from '../content/portfolio';
 import { ProjectVisual } from './ProjectVisual';
 import { useLanguage } from '../i18n/LanguageContext';
 import {

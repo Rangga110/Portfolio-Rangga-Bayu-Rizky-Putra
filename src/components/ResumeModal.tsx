@@ -7,7 +7,7 @@ import {
   LEADERSHIP_ITEMS,
   PROJECTS,
   SKILL_GROUPS,
-} from '../data/portfolio';
+} from '../content/portfolio';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
   getLocalizedCredential,

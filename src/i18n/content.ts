@@ -6,7 +6,7 @@ import {
   PROFILE,
   ProjectItem,
   SkillGroup,
-} from '../data/portfolio';
+} from '../content/portfolio';
 import type { Language } from './LanguageContext';
 
 export function getLocalizedProfile(lang: Language) {

@@ -23,7 +23,7 @@ import {
 import { ResumeModal } from './components/ResumeModal';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { ThemeProvider } from './theme/ThemeContext';
-import { CredentialItem, ProjectItem } from './data/portfolio';
+import { CredentialItem, ProjectItem } from './content/portfolio';
 import { normalizeTechLabel } from './utils/techFilter';
 
 export default function App() {

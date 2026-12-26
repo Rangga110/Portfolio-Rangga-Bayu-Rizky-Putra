@@ -1,4 +1,4 @@
-import { EDUCATION, SKILL_GROUPS } from '../data/portfolio';
+import { EDUCATION, SKILL_GROUPS } from '../content/portfolio';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getLocalizedTechLabel } from '../i18n/content';
 import { getTechMatchCounts, normalizeTechLabel } from '../utils/techFilter';

@@ -7,7 +7,7 @@ import {
   PROJECTS,
   ProjectCategory,
   ProjectItem,
-} from '../data/portfolio';
+} from '../content/portfolio';
 import { ProjectVisual } from './ProjectVisual';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getLocalizedProject, getLocalizedTechLabel } from '../i18n/content';

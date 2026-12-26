@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ProjectItem } from '../data/portfolio';
+import { ProjectItem } from '../content/portfolio';
 import { useTheme } from '../theme/ThemeContext';
 
 interface ProjectVisualProps {
